@@ -336,7 +336,7 @@ $('#copy').onclick=async()=>{const t=csv().replace(/;/g,'\t').replace(/"/g,'');t
 $('#csv').onclick=async()=>{if(!items.some(i=>i.st==='ok')){toast('Confirme ao menos uma receita');return}const dl=await dlP;if(!dl){$('#copy').click();return}try{await dl.save({filename:'receitas-'+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+'.csv',data:'\ufeff'+csv()})}catch(e){toast('Download cancelado')}};
 
 $('#demo').onclick=()=>{
-  DEMO.forEach(d=>{const it={id:++seq,name:'Exemplo',svg:stamp(d),st:'lendo'};items.push(it);
+  DEMO.forEach(d=>{const it={id:++seq,name:'Exemplo',svg:stamp(d),st:'lendo',demo:1};items.push(it);
     setTimeout(()=>{const {_c,lotes,...data}=d;it.data=data;it.lotes=lotes.map(x=>({...x}));it.conf=_c;it.st='revisar';drawQueue();if(items[cur]===it)open(cur)},700+it.id*450)});
   if(cur<0||items[cur].st==='ok')open(items.length-DEMO.length);else drawQueue();
 };
@@ -379,6 +379,7 @@ async function read(it,fresh){
 }
 $('#file').onchange=async e=>{
   const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+  if(items.some(x=>x.demo)){const keep=items.filter(x=>!x.demo);if(cur>=0&&items[cur].demo)cur=-1;else if(cur>=0)cur=keep.indexOf(items[cur]);items=keep;times=[];if(!items.length)seq=0;drawDone();drawQueue();toast('Exemplos removidos. Agora só as suas receitas.')}
   const it={id:++seq,name:fs.length+(fs.length>1?' fotos':' foto'),imgs:[],sel:0,st:'lendo'};
   for(const f of fs)it.imgs.push(await prep(f));
   items.push(it);open(items.length-1);await read(it);
