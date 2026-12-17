@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=Caveat:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#141414,#efebe6);--mut:light-dark(#5d5a55,#a49f98);--line:light-dark(#cfcac2,#3a3531);--acc:#c8371e;--acc2:light-dark(color-mix(in srgb,var(--acc) 14%,#fff),color-mix(in srgb,var(--acc) 30%,#171513));--warn:light-dark(#fff1c7,#4a3b10);--ok:light-dark(#1d6b3a,#7fd39c)}
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#141414,#efebe6);--mut:light-dark(#5d5a55,#a49f98);--line:light-dark(#cfcac2,#3a3531);--acc:#1e5aaa;--acc2:light-dark(color-mix(in srgb,var(--acc) 14%,#fff),color-mix(in srgb,var(--acc) 30%,#171513));--warn:light-dark(#fff1c7,#4a3b10);--ok:light-dark(#1d6b3a,#7fd39c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
@@ -18,18 +18,19 @@ button{min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:v
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 button:focus-visible,input:focus-visible,label.up:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
-header{background:#141414;color:#efebe6;border-top:6px solid var(--acc)}
+header{position:relative;overflow:hidden;isolation:isolate;background:color-mix(in srgb,var(--acc) 72%,#0a0a0a);color:#fff}
+header::before{content:"";position:absolute;inset:12px 24px;z-index:-1;background:var(--wm,none) right center/contain no-repeat;filter:grayscale(1) contrast(1.2);mix-blend-mode:luminosity;opacity:.28;pointer-events:none}
 .wrap{max-width:1320px;margin:0 auto;padding:0 16px}
 header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:18px}
 h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0;font-weight:700}
-header p{margin:4px 0 0;color:#b9b3ab;font-size:15px}
+header p{margin:4px 0 0;color:rgba(255,255,255,.82);font-size:15px}
 header .acts{display:flex;flex-wrap:wrap;gap:8px}
 .brand{display:flex;align-items:center;gap:16px}
 #blogo{height:64px;max-width:180px;object-fit:contain;background:#fff;border-radius:6px;padding:6px}
 .tag{display:inline-block;font-size:12px;font-weight:700;background:var(--acc);color:#fff;border-radius:3px;padding:2px 7px;vertical-align:middle;margin-left:8px}
-#bname{color:#efebe6;font-weight:500}
+#bname{color:#fff;font-weight:700}
 main{position:relative}
-main::after{content:"";position:absolute;inset:0;background:var(--wm,none) center 40%/min(46%,520px) no-repeat;opacity:.07;pointer-events:none;z-index:2}
+
 #pz{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:20;padding:16px}
 #pz.on{display:grid}
 #pz form{background:var(--panel);color:var(--ink);border-radius:8px;max-width:460px;width:100%;padding:20px;display:grid;gap:14px;grid-template-columns:1fr}
@@ -39,7 +40,9 @@ main::after{content:"";position:absolute;inset:0;background:var(--wm,none) cente
 #pz input[type=text]{min-height:44px;font-size:16px;padding:6px 10px;border:1.5px solid var(--line);border-radius:4px;background:var(--panel)}
 #pz input[type=color]{width:64px;height:44px;border:1px solid var(--line);border-radius:4px;background:none;padding:2px}
 #pz .b{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-header button{background:transparent;color:#efebe6;border-color:#efebe6}
+header button{background:transparent;color:#fff;border-color:#fff}
+header label.up{background:#fff;color:var(--acc)}
+header .tag{background:#fff;color:var(--acc)}
 label.up{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;background:var(--acc);color:#fff;border-radius:4px;font-weight:700;cursor:pointer}
 label.up input{position:absolute;opacity:0;width:1px;height:1px}
 .steps{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--line);background:var(--panel)}
@@ -155,8 +158,8 @@ td .acts{display:flex;gap:6px;flex-wrap:wrap}td .acts button{min-height:36px;pad
   <p>Fica salvo só neste navegador. Use apenas nome e logo que você tem permissão para usar.</p>
   <label>Nome da farmácia<input type="text" id="pzn" maxlength="60" placeholder="ex. Farmácia Central"></label>
   <label>Logo (imagem do seu computador ou celular)<input type="file" id="pzl" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
-  <label style="display:flex;align-items:center;gap:10px">Cor principal<input type="color" id="pzc" value="#c8371e"></label>
-  <label style="display:flex;align-items:center;gap:10px;font-size:14px"><input type="checkbox" id="pzw" checked style="width:20px;height:20px"> Mostrar logo como marca d'água</label>
+  <label style="display:flex;align-items:center;gap:10px">Cor principal<input type="color" id="pzc" value="#1e5aaa"></label>
+  <label style="display:flex;align-items:center;gap:10px;font-size:14px"><input type="checkbox" id="pzw" checked style="width:20px;height:20px"> Mostrar logo como marca d'água no cabeçalho</label>
   <div class="b"><button type="button" id="pzr">Remover personalização</button><button type="button" id="pzx">Cancelar</button><button type="submit" class="pri">Salvar</button></div>
 </form></div>
 
@@ -394,7 +397,7 @@ function applyBrand(){
 }
 function shrinkLogo(f){return new Promise((ok,no)=>{if(f.type==='image/svg+xml'){const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f);return}
   createImageBitmap(f).then(img=>{const s=Math.min(1,400/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);ok(c.toDataURL('image/png'))}).catch(no)})}
-$('#pzb').onclick=()=>{$('#pzn').value=pz.nome||'';$('#pzc').value=pz.cor||'#c8371e';$('#pzw').checked=pz.wm!==false;$('#pzl').value='';pzLogo=pz.logo||'';$('#pz').classList.add('on');$('#pzn').focus()};
+$('#pzb').onclick=()=>{$('#pzn').value=pz.nome||'';$('#pzc').value=pz.cor||'#1e5aaa';$('#pzw').checked=pz.wm!==false;$('#pzl').value='';pzLogo=pz.logo||'';$('#pz').classList.add('on');$('#pzn').focus()};
 const pzClose=()=>{$('#pz').classList.remove('on');$('#pzb').focus()};
 $('#pzx').onclick=pzClose;
 $('#pz').addEventListener('keydown',e=>{if(e.key==='Escape')pzClose()});
