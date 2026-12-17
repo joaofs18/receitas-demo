@@ -231,9 +231,11 @@ function open(i){
 }
 function drawThumbs(){
   const it=items[cur],t=$('#thumbs');if(!it||it.svg){t.innerHTML='';return}
-  t.innerHTML=it.imgs.map((m,i)=>`<span class="tw"><button type="button" class="th" data-i="${i}" aria-current="${i===(it.sel||0)}" aria-label="Foto ${i+1}"><img src="${m.url}" alt=""></button>${it.st==='ok'?'':`<button type="button" class="del" data-i="${i}" aria-label="Apagar foto ${i+1}">×</button>`}</span>`).join('')+(it.st==='ok'?'':'<label class="add">+ Foto nesta receita<input id="file2" type="file" accept="image/*" multiple></label>');
+  t.innerHTML=it.imgs.map((m,i)=>`<span class="tw"><button type="button" class="th" data-i="${i}" aria-current="${i===(it.sel||0)}" aria-label="Foto ${i+1}"><img src="${m.url}" alt=""></button>${it.st==='ok'?'':`<button type="button" class="del" data-i="${i}" aria-label="Apagar foto ${i+1}">×</button>`}</span>`).join('')+(it.st==='ok'||!it.stale?'':'<button type="button" id="reread" class="pri" style="min-height:64px">Reler fotos</button>')+(it.st==='ok'?'':'<label class="add">+ Foto nesta receita<input id="file2" type="file" accept="image/*" multiple></label>');
   t.querySelectorAll('button.th').forEach(b=>b.onclick=()=>{it.sel=+b.dataset.i;open(cur)});
-  t.querySelectorAll('button.del').forEach(b=>b.onclick=()=>{if(it.st==='lendo')return;const i=+b.dataset.i;URL.revokeObjectURL(it.imgs[i].url);it.imgs.splice(i,1);it.sel=Math.max(0,Math.min(it.sel||0,it.imgs.length-1));toast(it.imgs.length?'Foto apagada. Os dados preenchidos continuam.':'Foto apagada. Use “+ Foto nesta receita” para enviar outra.');open(cur)});
+  t.querySelectorAll('button.del').forEach(b=>b.onclick=()=>{if(it.st==='lendo')return;const i=+b.dataset.i;URL.revokeObjectURL(it.imgs[i].url);it.imgs.splice(i,1);it.sel=Math.max(0,Math.min(it.sel||0,it.imgs.length-1));
+    if(it.imgs.length){it.stale=1;toast('Foto apagada. Clique em “Reler fotos” para atualizar os dados.')}else{keepManual(it);it.stale=0;toast('Foto apagada. Os dados lidos pela IA foram limpos.')}open(cur)});
+  const rr=$('#reread');if(rr)rr.onclick=async()=>{if(it.st==='lendo')return;it.stale=0;it.st='lendo';open(cur);await read(it,true)};
   const f2=$('#file2');if(f2)f2.onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length||it.st==='lendo')return;
     for(const f of fs)it.imgs.push(await prep(f));it.sel=it.imgs.length-1;it.st='lendo';open(cur);await read(it)};
 }
@@ -299,7 +301,9 @@ Não invente: se um campo estiver ilegível ou ausente, deixe "v" vazio e "c" = 
 Campos: medicamento (nome comercial), concentracao (ex. 1mg), quantidade (total, só o número), receita_num, data_receita (DD/MM/AAAA), paciente, cpf (CPF do paciente), prescritor, crm (ex. CRM-DF 12345), farmaceutico (nome de quem assinou o carimbo).
 Responda SOMENTE com JSON neste formato, sem texto antes ou depois:
 {"medicamento":{"v":"","c":"alta"},"concentracao":{"v":"","c":"alta"},...,"lotes":[{"lote":"","validade":"","quantidade":"","c":"alta"}]}`;
-async function read(it){
+function keepManual(it){const ed=it.ed||{},d={},c={};F.forEach(([k])=>{if(ed[k]&&it.data&&it.data[k]){d[k]=it.data[k];c[k]='alta'}});it.data=d;it.conf=c;if(!it.edLotes)it.lotes=[]}
+async function read(it,fresh){
+  if(fresh)keepManual(it);
   try{
     const s=await sampleP;if(!s)throw new Error('Leitura por IA indisponível aqui');
     const lim=await s.limits();if(!lim||!lim.images)throw new Error('Leitura de imagens indisponível');
@@ -309,7 +313,7 @@ async function read(it){
     F.forEach(([k])=>{const x=j[k]||{},v=String(x.v??'').trim(),c=v?(x.c||'alta'):'baixa';
       if(od[k]&&((it.ed||{})[k]||!v||rk[oc[k]]>rk[c])){it.data[k]=od[k];it.conf[k]=oc[k]||'alta'}else{it.data[k]=v;it.conf[k]=c}});
     const nl=(Array.isArray(j.lotes)?j.lotes:[]).map(x=>({lote:String(x.lote??'').trim(),validade:normVal(x.validade),qtd:String(x.quantidade??'').trim(),c:x.c||'alta'})).filter(x=>x.lote);
-    if(!it.edLotes&&nl.length)it.lotes=nl;
+    if(!it.edLotes&&(nl.length||fresh))it.lotes=nl;
     it.st='revisar';
   }catch(e){it.st=it.data&&Object.values(it.data).some(Boolean)?'revisar':'erro';it.err=e.code==='rate_limited'?'limite de uso atingido, tente depois':(e.message||'falha na leitura');it.data=it.data||{};it.conf=it.conf||{};toast('Leitura: '+it.err)}
   drawQueue();if(items[cur]===it)open(cur);
