@@ -379,14 +379,14 @@ const PROMPT=`Você lê fotos de UMA dispensação de medicamento com receita re
 - as caixas do medicamento (nome, concentração, e o lote e a validade impressos, como "L:191542 V:06/2028").
 Combine as informações de todas as fotos num único registro.
 LOTES: uma venda pode ter caixas de lotes diferentes. Liste CADA lote diferente com a validade e a quantidade de unidades daquele lote (conte as caixas de cada lote nas fotos; se o carimbo informar quantidades por lote, use o carimbo). Não descarte nenhum lote que aparecer. Validade sempre como MM/AAAA (ex. 06/2028). Se nenhuma foto mostrar lote, "lotes" = [].
-QUANTIDADE TOTAL: prefira a quantidade dispensada no carimbo; sem carimbo, use a quantidade prescrita.
+QUANTIDADE TOTAL ("quantidade"): NUNCA deixe vazia se houver qualquer quantidade nas fotos. Prefira a quantidade dispensada no carimbo; sem carimbo, use a soma das caixas fotografadas; sem carimbo e sem caixas, repita a quantidade prescrita na receita.
 Não invente: se um campo estiver ilegível ou ausente, deixe "v" vazio e "c" = "baixa". Use "c" = "media" quando houver dúvida na leitura de algum caractere.
 TIPO DE RECEITA ("tipo"): "branca" se for Receita de Controle Especial (papel branco, 1ª e 2ª via); "amarela" se for Notificação de Receita A; "azul" se for Notificação de Receita B ou B2; "antimicrobiano" se for receita de antibiótico; "outra" nos demais casos. Se não houver foto da receita, deixe vazio.
 NÚMERO ("receita_num"): só o número impresso na notificação (amarela ou azul) ou o número escrito no campo "Receita Nº" do carimbo. Receitas brancas normalmente não têm número: nesse caso deixe vazio com "c" = "alta".
-Campos: medicamento (nome comercial), concentracao (ex. 1mg), quantidade (total dispensado, só o número), quantidade_prescrita (quanto o médico prescreveu na receita, só o número; ex. "5 AMPS" = 5), tipo, receita_num, data_receita (DD/MM/AAAA), paciente, cpf (CPF do paciente), prescritor, crm (ex. CRM-DF 12345), farmaceutico (nome de quem assinou o carimbo).
+Campos: medicamento (nome comercial), concentracao (ex. 1mg), quantidade (total, só o número; veja QUANTIDADE TOTAL), quantidade_prescrita (quanto o médico prescreveu na receita, só o número; ex. "5 AMPS" = 5), tipo, receita_num, data_receita (DD/MM/AAAA), paciente, cpf (CPF do paciente), prescritor, crm (ex. CRM-DF 12345), farmaceutico (nome de quem assinou o carimbo).
 CPFS ("cpfs"): liste TODOS os CPFs que aparecem nas fotos, cada um com onde aparece em poucas palavras (ex.: "linha Paciente", "abaixo do CID", "Identificação do Comprador"). Não decida de quem é cada um: o farmacêutico confirma com o cliente.
 Responda SOMENTE com JSON neste formato, sem texto antes ou depois:
-{"medicamento":{"v":"","c":"alta"},"concentracao":{"v":"","c":"alta"},"quantidade_prescrita":{"v":"","c":"alta"},...,"lotes":[{"lote":"","validade":"","quantidade":"","c":"alta"}],"cpfs":[{"cpf":"","onde":""}]}`;
+{"medicamento":{"v":"","c":"alta"},"concentracao":{"v":"","c":"alta"},"quantidade":{"v":"","c":"alta"},"quantidade_prescrita":{"v":"","c":"alta"},...,"lotes":[{"lote":"","validade":"","quantidade":"","c":"alta"}],"cpfs":[{"cpf":"","onde":""}]}`;
 function keepManual(it){const ed=it.ed||{},d={},c={};F.forEach(([k])=>{if(ed[k]&&it.data&&it.data[k]){d[k]=it.data[k];c[k]='alta'}});it.data=d;it.conf=c;if(!it.edLotes)it.lotes=[]}
 async function read(it,fresh){
   if(fresh)keepManual(it);
@@ -402,6 +402,7 @@ async function read(it,fresh){
     const cl=[];for(const x of (Array.isArray(j.cpfs)?j.cpfs:[])){const c=fmtCpf(x&&x.cpf);if(c&&!cl.some(y=>y.cpf===c))cl.push({cpf:c,onde:String((x&&x.onde)||'').trim().slice(0,40)})}
     it.cpfs=cl;
     {const x=j.quantidade_prescrita,v=String((x&&typeof x==='object'?x.v:x)??'').trim();it.data.prescrita=v||od.prescrita||''}
+    if(!it.data.quantidade){const sl=(Array.isArray(j.lotes)?j.lotes:[]).reduce((a,x)=>a+num(x&&x.quantidade),0),pv=num(it.data.prescrita),v=sl||pv;if(v){it.data.quantidade=String(v);it.conf.quantidade='media'}}
     if(!(it.ed||{}).cpf){it.cpfOk=0;if(cl.length===1){it.data.cpf=cl[0].cpf;it.conf.cpf='media'}else if(cl.length>1){it.data.cpf='';it.conf.cpf='baixa'}}
     const nl=(Array.isArray(j.lotes)?j.lotes:[]).map(x=>({lote:String(x.lote??'').trim(),validade:normVal(x.validade),qtd:String(x.quantidade??'').trim(),c:x.c||'alta'})).filter(x=>x.lote);
     if(!it.edLotes&&(nl.length||fresh))it.lotes=nl;
