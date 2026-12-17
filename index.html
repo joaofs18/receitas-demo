@@ -50,7 +50,7 @@ main{display:grid;grid-template-columns:250px minmax(0,1fr) 400px;gap:16px;paddi
 #view svg{width:640px}#view img,#view svg{max-width:100%;height:auto;max-height:520px;transition:transform .2s;display:block}
 #view.z{cursor:zoom-out}#view.z img,#view.z svg{transform:scale(2.2)}
 @media(prefers-reduced-motion:reduce){#view img,#view svg{transition:none}}
-#thumbs{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:center}#thumbs:empty{display:none}#thumbs button{padding:0;width:64px;height:64px;overflow:hidden;border-width:2px;border-color:var(--line)}#thumbs button[aria-current=true]{border-color:var(--acc)}#thumbs img{width:100%;height:100%;object-fit:cover;display:block}#thumbs label.add{min-height:64px;padding:0 14px;display:inline-flex;align-items:center;border:1.5px dashed var(--ink);border-radius:4px;cursor:pointer;font-weight:500;font-size:14px}#thumbs label.add input{position:absolute;opacity:0;width:1px;height:1px}#thumbs label.add:focus-within{outline:3px solid var(--acc)}
+#thumbs{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:center}#thumbs:empty{display:none}#thumbs .tw{position:relative}#thumbs button.del{position:absolute;top:-8px;right:-8px;width:28px;height:28px;min-height:28px;border-radius:50%;background:#141414;color:#fff;border:2px solid var(--panel);font-size:16px;line-height:1;display:grid;place-items:center}#del.armed{background:var(--acc);border-color:var(--acc);color:#fff}#thumbs button{padding:0;width:64px;height:64px;overflow:hidden;border-width:2px;border-color:var(--line)}#thumbs button[aria-current=true]{border-color:var(--acc)}#thumbs img{width:100%;height:100%;object-fit:cover;display:block}#thumbs label.add{min-height:64px;padding:0 14px;display:inline-flex;align-items:center;border:1.5px dashed var(--ink);border-radius:4px;cursor:pointer;font-weight:500;font-size:14px}#thumbs label.add input{position:absolute;opacity:0;width:1px;height:1px}#thumbs label.add:focus-within{outline:3px solid var(--acc)}
 #view .ph{color:var(--mut);text-align:center;padding:24px;max-width:420px}
 #view .ph strong{display:block;font-size:22px;color:var(--ink);margin-bottom:6px}
 .busy{position:absolute;inset:auto 12px 12px 12px;background:#141414;color:#fff;padding:10px 14px;border-radius:4px;font-size:14px}
@@ -116,7 +116,7 @@ th{font-size:13px;color:var(--mut);font-weight:500;border-bottom:2px solid var(-
     <form id="fm" autocomplete="off">
       <div class="legend"><span class="l1">IA com dúvida, confira</span><span class="l2">Leitura incerta</span></div>
       <div id="fields" style="display:contents"></div>
-      <div class="fa"><small>Enter confirma e vai para a próxima</small><div style="display:flex;gap:8px"><button type="button" id="skip">Pular</button><button class="pri" id="ok" type="submit">Confirmar</button></div></div>
+      <div class="fa"><small>Enter confirma e vai para a próxima</small><div style="display:flex;gap:8px"><button type="button" id="del">Excluir receita</button><button type="button" id="skip">Pular</button><button class="pri" id="ok" type="submit">Confirmar</button></div></div>
     </form>
   </section>
 </main>
@@ -231,8 +231,9 @@ function open(i){
 }
 function drawThumbs(){
   const it=items[cur],t=$('#thumbs');if(!it||it.svg){t.innerHTML='';return}
-  t.innerHTML=it.imgs.map((m,i)=>`<button type="button" data-i="${i}" aria-current="${i===(it.sel||0)}" aria-label="Foto ${i+1}"><img src="${m.url}" alt=""></button>`).join('')+(it.st==='ok'?'':'<label class="add">+ Foto nesta receita<input id="file2" type="file" accept="image/*" multiple></label>');
-  t.querySelectorAll('button').forEach(b=>b.onclick=()=>{it.sel=+b.dataset.i;open(cur)});
+  t.innerHTML=it.imgs.map((m,i)=>`<span class="tw"><button type="button" class="th" data-i="${i}" aria-current="${i===(it.sel||0)}" aria-label="Foto ${i+1}"><img src="${m.url}" alt=""></button>${it.st==='ok'?'':`<button type="button" class="del" data-i="${i}" aria-label="Apagar foto ${i+1}">×</button>`}</span>`).join('')+(it.st==='ok'?'':'<label class="add">+ Foto nesta receita<input id="file2" type="file" accept="image/*" multiple></label>');
+  t.querySelectorAll('button.th').forEach(b=>b.onclick=()=>{it.sel=+b.dataset.i;open(cur)});
+  t.querySelectorAll('button.del').forEach(b=>b.onclick=()=>{if(it.st==='lendo')return;const i=+b.dataset.i;URL.revokeObjectURL(it.imgs[i].url);it.imgs.splice(i,1);it.sel=Math.max(0,Math.min(it.sel||0,it.imgs.length-1));toast(it.imgs.length?'Foto apagada. Os dados preenchidos continuam.':'Foto apagada. Use “+ Foto nesta receita” para enviar outra.');open(cur)});
   const f2=$('#file2');if(f2)f2.onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length||it.st==='lendo')return;
     for(const f of fs)it.imgs.push(await prep(f));it.sel=it.imgs.length-1;it.st='lendo';open(cur);await read(it)};
 }
@@ -258,6 +259,12 @@ $('#fm').onsubmit=e=>{
   drawDone();next();
 };
 $('#skip').onclick=()=>{if(cur>=0)next()};
+$('#del').onclick=()=>{const b=$('#del');if(cur<0)return;
+  if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Confirmar exclusão';clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('armed');b.textContent='Excluir receita'},3000);return}
+  b.classList.remove('armed');b.textContent='Excluir receita';
+  const it=items[cur];(it.imgs||[]).forEach(m=>URL.revokeObjectURL(m.url));items.splice(cur,1);toast('Receita excluída');drawDone();
+  if(!items.length){cur=-1;drawQueue();$('#view').innerHTML='<div class="ph"><strong>Nenhuma receita</strong>Clique em “Nova receita” para enviar fotos.</div>';$('#thumbs').innerHTML='';F.forEach(([k])=>{$('#i-'+k).value='';$('#i-'+k).className=''});rows([]);$('#lots').innerHTML='';$('#fstat').textContent='';return}
+  open(Math.min(cur,items.length-1))};
 
 function drawDone(){
   const ok=items.filter(i=>i.st==='ok');
