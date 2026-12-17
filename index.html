@@ -83,12 +83,12 @@ form{padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
 .f input.me,.lr input.me{background:var(--warn)}
 .lotbox{grid-column:1/-1;border:1.5px solid var(--line);border-radius:4px;padding:10px}
 .lh{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-bottom:6px}
-.lh b{color:var(--ink);font-weight:500}td .lt{display:block}#lsum.bad{color:var(--red);font-weight:700}.f input.dv{border-color:var(--red);background:light-dark(#fdecec,#3a1d1d)}.qn{font-size:13px;margin-top:4px}.qn:empty{display:none}.qn.dv{color:var(--red);font-weight:700}.qn.ok{color:var(--mut)}#lsum.good{color:var(--ok)}
+.lh b{color:var(--ink);font-weight:500}td .lt{display:block}.lsum.bad{color:var(--red);font-weight:700}.f input.dv{border-color:var(--red);background:light-dark(#fdecec,#3a1d1d)}.qn{font-size:13px;margin-top:4px}.qn:empty{display:none}.qn.dv{color:var(--red);font-weight:700}.qn.ok{color:var(--mut)}.lsum.good{color:var(--ok)}
 .lr,.lcap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 64px 44px;gap:6px}
 .lr{margin-bottom:6px}.lcap{font-size:12px;color:var(--mut)}
 .lr input{min-height:44px;font-size:16px;padding:6px 8px;border:1.5px solid var(--line);border-radius:4px;background:var(--panel);width:100%}
 .lr button{padding:0;min-height:44px;border-width:1px;font-size:20px;line-height:1}
-#addlot{min-height:36px;font-size:14px;border-width:1px}
+.addlot{min-height:36px;font-size:14px;border-width:1px}
 .lots{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
 .lots button{min-height:36px;padding:0 10px;font-size:14px;border-width:1px}
 .lots button.sel{background:var(--ink);color:var(--panel)}
@@ -111,7 +111,8 @@ th{font-size:13px;color:var(--mut);font-weight:500;border-bottom:2px solid var(-
 .note{font-size:13px;color:var(--mut);margin-top:10px}
 td .acts{display:flex;gap:6px;flex-wrap:wrap}td .acts button{min-height:36px;padding:0 10px;font-size:14px;border-width:1px}td .acts button.rm.armed{background:var(--acc);border-color:var(--acc);color:#fff}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#141414;color:#fff;padding:10px 16px;border-radius:4px;font-size:15px;display:none;z-index:9}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}table.stack{background:none;display:block}.stack tbody{display:flex;flex-direction:column;gap:10px}.stack tr{display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;row-gap:0;align-items:center;padding:14px 14px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgb(0 0 0/.05)}.stack td{display:block;border:0;padding:0}.stack td:nth-child(1){grid-area:1/1;font-size:12px;font-weight:700;color:var(--acc);background:var(--acc2);padding:3px 8px;border-radius:999px}.stack td:nth-child(1)::before{content:'#'}.stack td:nth-child(1):not(.empty)::after{content:none}.stack td:nth-child(2){grid-area:1/2;font-weight:700;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stack td:nth-child(3){grid-area:1/3;font-weight:700;font-size:16px;white-space:nowrap}.stack td:nth-child(3)::after{content:' un.';font-weight:400;color:var(--mut);font-size:13px}.stack td:nth-child(4){grid-area:2/1/3/4;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.stack td:nth-child(4) .lt{font-size:13px;font-variant-numeric:tabular-nums;padding:4px 8px;border-radius:6px;background:light-dark(#f1efeb,#2b2724)}.stack td:nth-child(5),.stack td:nth-child(8){display:none}.stack td:nth-child(6){grid-area:3/1/4/4;margin-top:10px;font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stack td:nth-child(7){grid-area:4/1/5/4;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stack td:nth-child(9){grid-area:5/1/6/4;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.stack td:nth-child(9) .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stack td:nth-child(9) button{min-height:40px;border:1px solid var(--line);border-radius:8px;background:transparent;font-size:14px;text-align:center}.stack td:nth-child(9) button.rm{color:var(--red,#c62828);border-color:light-dark(#f0c9c9,#5a2a2a)}.stack td:nth-child(9) button.rm.armed{background:var(--red,#c62828);border-color:var(--red,#c62828);color:#fff}.stack td.empty{grid-column:1/-1;background:none;color:var(--mut);font-size:14px;font-weight:400;padding:0}.stack td.empty::before{content:none}}
+.sec{grid-column:1/-1;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);display:flex;justify-content:space-between;gap:8px;margin-top:4px}.sec span{text-transform:none;letter-spacing:0;font-weight:400}.it{grid-column:1/-1;border:1px solid var(--line);border-radius:10px;overflow:hidden}.ih{display:flex;align-items:center;gap:10px;padding:8px 12px;background:light-dark(#f4f2ee,#2b2724);min-height:44px}.ih b{flex:1;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.iq{font-weight:700;white-space:nowrap}.nb{font-size:12px;font-weight:700;color:var(--acc);background:var(--acc2);padding:2px 8px;border-radius:999px;white-space:nowrap}.rmi{min-height:32px;padding:0 10px;font-size:13px;border-width:1px;border-color:var(--line);color:var(--mut)}.rmi.armed{background:var(--red);border-color:var(--red);color:#fff}.ib{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:12px}.addm{grid-column:1/-1;border-style:dashed;border-width:1.5px;min-height:44px}
+@media(max-width:600px){table{font-size:13px}.stack thead,.stack tr.dk{display:none}table.stack{background:none;display:block}.stack tbody{display:flex;flex-direction:column;gap:10px}.stack tr.mb td{display:block;border:0;padding:0}.mc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;box-shadow:0 1px 2px rgb(0 0 0/.05)}.mc .top{display:flex;align-items:center;gap:10px}.mc .top b{flex:1;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mc .q{font-weight:700;font-size:16px;white-space:nowrap}.mc .q small{font-weight:400;color:var(--mut);font-size:13px}.mc .md{display:grid;grid-template-columns:1fr auto;gap:6px 8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.mc .md b{font-size:15px}.mc .md .q{font-size:15px}.mc .md .ls{grid-column:1/-1;margin-top:0}.mc .ls{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.mc .lt{display:inline-block;font-size:13px;font-variant-numeric:tabular-nums;padding:4px 8px;border-radius:6px;background:light-dark(#f1efeb,#2b2724)}.mc .who{margin-top:10px;font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mc .who small{display:block;font-size:13px;font-weight:400;color:var(--mut);overflow:hidden;text-overflow:ellipsis}.mc .act2{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.mc .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mc .acts button{min-height:40px;border:1px solid var(--line);border-radius:8px;background:transparent;font-size:14px}.mc .acts button.rm{color:var(--red);border-color:light-dark(#f0c9c9,#5a2a2a)}.mc .acts button.rm.armed{background:var(--red);border-color:var(--red);color:#fff}.stack td.empty{display:block;border:0;padding:0;color:var(--mut);font-size:14px}}@media(min-width:601px){.stack tr.mb{display:none}.stack tr.g td{border-bottom:1px dashed var(--line)}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -165,7 +166,8 @@ td .acts{display:flex;gap:6px;flex-wrap:wrap}td .acts button{min-height:36px;pad
 
 <script>
 {
-const F=[['medicamento','Medicamento',1],['concentracao','Concentração'],['quantidade','Quantidade total'],['tipo','Tipo de receita',1],['receita_num','Nº da receita',1],['data_receita','Data da receita'],['paciente','Paciente',1],['cpf','CPF do paciente'],['prescritor','Prescritor'],['crm','CRM / UF'],['farmaceutico','Dispensado por',1]];
+const F=[['tipo','Tipo de receita',1],['receita_num','Nº da receita',1],['data_receita','Data da receita'],['paciente','Paciente',1],['cpf','CPF do paciente'],['prescritor','Prescritor'],['crm','CRM / UF'],['farmaceutico','Dispensado por',1]];
+const MF=[['medicamento','Medicamento'],['concentracao','Concentração'],['quantidade','Quantidade total']];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3200)};
@@ -179,6 +181,9 @@ const normVal=v=>{v=String(v??'').trim();const m=v.match(/^(\d{1,2})\s*[\/\-. ]\
 const okVal=v=>/^(0[1-9]|1[0-2])\/20\d\d$/.test(v);
 const sampleP=(window.claude&&claude.use?claude.use('sample'):Promise.resolve(null)).catch(()=>null);
 const dlP=(window.claude&&claude.use?claude.use('downloads'):Promise.resolve(null)).catch(()=>null);
+const newMed=()=>({medicamento:'',concentracao:'',quantidade:'',prescrita:'',lotes:[],conf:{},ed:{}});
+const medName=m=>((m.medicamento||'')+' '+(m.concentracao||'')).trim();
+const medEdited=m=>m.edLotes||Object.keys(m.ed||{}).length>0;
 
 // formulário
 const TIPOS=[['','Selecione…'],['branca','Receita de controle especial (branca, 2 vias)'],['amarela','Notificação de receita A (amarela)'],['azul','Notificação de receita B (azul)'],['antimicrobiano','Receita de antimicrobiano'],['outra','Outra']];
@@ -186,7 +191,7 @@ const notif=t=>t==='amarela'||t==='azul';
 const fld=([k,l,w])=>`<div class="f${w?' w':''}"><label for="i-${k}"><span id="l-${k}">${l}</span><i id="c-${k}"></i></label>${
   k==='tipo'?`<select id="i-tipo" name="tipo">${TIPOS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>`:
   k==='receita_num'?`<div class="row"><input id="i-receita_num" name="receita_num"><button type="button" id="gen">Gerar nº interno</button></div>`:
-  `<input id="i-${k}" name="${k}"${k==='medicamento'?' list="meds"':''}>`}${k==='cpf'?'<div class="lots" id="cpfs"></div>':''}</div>`;
+  `<input id="i-${k}" name="${k}">`}${k==='cpf'?'<div class="lots" id="cpfs"></div>':''}</div>`;
 let farm='';try{farm=localStorage.getItem('rx-farm')||''}catch(e){}
 let iseq=1;try{iseq=+(localStorage.getItem('rx-seq')||1)}catch(e){}
 function applyTipo(){
@@ -196,10 +201,10 @@ function applyTipo(){
   if(req&&!n.value){n.classList.add('lo');$('#c-receita_num').textContent='confira'}
   $('#gen').hidden=req;
 }
-$('#fields').innerHTML=F.slice(0,3).map(fld).join('')+
- '<div class="lots" id="lots"></div><div class="lotbox"><div class="lh"><b>Lotes dispensados</b><span id="lsum"></span></div><div class="lcap"><span>Lote</span><span>Validade</span><span>Qtd</span><span></span></div><div id="lrows"></div><button type="button" id="addlot">+ Outro lote</button></div>'+
- F.slice(3).map(fld).join('')+'<datalist id="meds"><option>Durateston 250mg/mL</option><option>Ozempic 1mg</option><option>Rivotril 2mg</option><option>Zolpidem 10mg</option><option>Venvanse 50mg</option></datalist>';
-F.forEach(([k])=>$('#i-'+k).addEventListener('input',e=>{e.target.className='';$('#c-'+k).textContent='';const it=items[cur];if(it&&it.st!=='ok'){(it.data=it.data||{})[k]=e.target.value;(it.conf=it.conf||{})[k]='alta';(it.ed=it.ed||{})[k]=1}if(k==='medicamento')drawLots();if(k==='quantidade')sum();if(k==='tipo')applyTipo()}));
+$('#fields').innerHTML='<div class="sec">Medicamentos desta receita <span id="mcount"></span></div><div id="meds" style="display:contents"></div><button type="button" id="addmed" class="addm">+ Outro medicamento</button>'+
+ '<div class="sec">Dados da receita <span>valem para todos os medicamentos</span></div>'+
+ F.map(fld).join('')+'<datalist id="meds-list"><option>Durateston 250mg/mL</option><option>Ozempic 1mg</option><option>Rivotril 2mg</option><option>Zolpidem 10mg</option><option>Venvanse 50mg</option><option>Amoxicilina 500mg</option><option>Azitromicina 500mg</option></datalist>';
+F.forEach(([k])=>$('#i-'+k).addEventListener('input',e=>{e.target.className='';$('#c-'+k).textContent='';const it=items[cur];if(it&&it.st!=='ok'){(it.data=it.data||{})[k]=e.target.value;(it.conf=it.conf||{})[k]='alta';(it.ed=it.ed||{})[k]=1}if(k==='tipo')applyTipo()}));
 const fmtCpf=v=>{const d=String(v??'').replace(/\D/g,'');return d.length===11?d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):String(v??'').trim()};
 function drawCpfs(){
   const it=items[cur],box=$('#cpfs'),hint=$('#c-cpf');if(!box)return;
@@ -212,39 +217,63 @@ function drawCpfs(){
 $('#i-cpf').addEventListener('input',()=>{const it=items[cur];if(it){it.cpfOk=1;drawCpfs()}});
 $('#gen').onclick=()=>{const n=$('#i-receita_num');n.value=String(iseq).padStart(6,'0');iseq++;try{localStorage.setItem('rx-seq',iseq)}catch(e){}n.dispatchEvent(new Event('input'));toast('Número interno '+n.value+' gerado')};
 
-function domLots(){return [...document.querySelectorAll('#lrows .lr')].map(r=>({lote:r.querySelector('.l').value.trim(),validade:r.querySelector('.v').value.trim(),qtd:r.querySelector('.q').value.trim()}))}
-function syncLots(){const it=items[cur];if(it&&it.st!=='ok'){it.lotes=domLots();it.edLotes=1}sum();drawLots()}
-function rows(ls){
-  if(!ls.length)ls=[{lote:'',validade:'',qtd:''}];
-  const cl=c=>c==='baixa'?'lo':c==='media'?'me':'';
-  $('#lrows').innerHTML=ls.map((x,i)=>`<div class="lr"><input class="l ${x.lote?cl(x.c):'lo'}" value="${esc(x.lote)}" aria-label="Lote ${i+1}"><input class="v ${x.validade&&okVal(x.validade)?cl(x.c):'lo'}" value="${esc(x.validade)}" placeholder="MM/AAAA" aria-label="Validade do lote ${i+1}"><input class="q" value="${esc(x.qtd)}" inputmode="numeric" aria-label="Quantidade do lote ${i+1}"><button type="button" class="x" aria-label="Remover lote ${i+1}">×</button></div>`).join('');
-  $('#lrows').querySelectorAll('.lr').forEach((r,i)=>{
-    r.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{inp.classList.remove('lo','me');syncLots()}));
-    const v=r.querySelector('.v');v.addEventListener('blur',()=>{v.value=normVal(v.value);v.classList.toggle('lo',!!v.value&&!okVal(v.value));syncLots()});
-    r.querySelector('.x').onclick=()=>{const l=domLots();l.splice(i,1);rows(l);syncLots()};
+// medicamentos: um bloco por medicamento, cada um com seus lotes
+const blocks=()=>[...document.querySelectorAll('#meds .it')];
+const medOf=blk=>{const it=items[cur];return it&&it.meds?it.meds[+blk.dataset.m]:null};
+function drawMeds(){
+  const it=items[cur],box=$('#meds');
+  if(!it){box.innerHTML='';$('#mcount').textContent='';return}
+  if(!it.meds||!it.meds.length)it.meds=[newMed()];
+  const n=it.meds.length,cl=c=>c==='baixa'?'lo':c==='media'?'me':'';
+  $('#mcount').textContent=n>1?n+' medicamentos':'';
+  box.innerHTML=it.meds.map((m,i)=>{const c=m.conf||{};return `<div class="it" data-m="${i}"><div class="ih"><span class="nb">${i+1}</span><b class="ttl">${esc(medName(m)||'Medicamento '+(i+1))}</b><span class="iq">${m.quantidade?esc(m.quantidade)+' un.':''}</span>${n>1?`<button type="button" class="rmi">Remover</button>`:''}</div><div class="ib">`+
+    MF.map(([k,l])=>`<div class="f"><label for="m${i}-${k}"><span>${l}</span><i class="ch">${c[k]==='baixa'?'confira':''}</i></label><input id="m${i}-${k}" class="mf ${cl(c[k])}" data-k="${k}" value="${esc(m[k])}"${k==='medicamento'?' list="meds-list"':''}${k==='quantidade'?' inputmode="numeric"':''}>${k==='quantidade'?'<div class="qn" aria-live="polite"></div>':''}</div>`).join('')+
+    `<div class="lots"></div><div class="lotbox"><div class="lh"><b>Lotes dispensados</b><span class="lsum"></span></div><div class="lcap"><span>Lote</span><span>Validade</span><span>Qtd</span><span></span></div><div class="lrows"></div><button type="button" class="addlot">+ Outro lote</button></div></div></div>`}).join('');
+  blocks().forEach(blk=>{
+    const m=medOf(blk);
+    blk.querySelectorAll('.mf').forEach(inp=>inp.addEventListener('input',()=>{inp.classList.remove('lo','me');inp.parentElement.querySelector('.ch').textContent='';const it=items[cur];const k=inp.dataset.k;
+      if(it&&it.st!=='ok'){m[k]=inp.value;(m.conf=m.conf||{})[k]='alta';(m.ed=m.ed||{})[k]=1}
+      head(blk);if(k==='medicamento')drawLots(blk);if(k==='quantidade')sum(blk)}));
+    blk.querySelector('.addlot').onclick=()=>{const l=domLots(blk);l.push({lote:'',validade:'',qtd:''});rows(blk,l);syncLots(blk);blk.querySelector('.lr:last-child .l').focus()};
+    const rm=blk.querySelector('.rmi');if(rm)rm.onclick=()=>{
+      if(!rm.classList.contains('armed')){rm.classList.add('armed');rm.textContent='Remover mesmo?';setTimeout(()=>{if(rm.isConnected){rm.classList.remove('armed');rm.textContent='Remover'}},3000);return}
+      const it=items[cur];it.meds.splice(+blk.dataset.m,1);drawMeds();toast('Medicamento removido desta receita')};
+    rows(blk,(m.lotes||[]).map(x=>({...x})));drawLots(blk);
   });
-  sum();
 }
-$('#addlot').onclick=()=>{const l=domLots();l.push({lote:'',validade:'',qtd:''});rows(l);syncLots();$('#lrows .lr:last-child .l').focus()};
-function sum(){
-  const l=domLots().filter(x=>x.lote),t=num($('#i-quantidade').value),s=l.reduce((a,x)=>a+num(x.qtd),0),el=$('#lsum');
-  const it=items[cur],q=$('#i-quantidade'),qn=$('#qn'),pr=num(it&&it.data&&it.data.prescrita),man=it&&(it.ed||{}).quantidade;
+$('#addmed').onclick=()=>{const it=items[cur];if(!it||it.st==='ok')return;it.meds=it.meds||[];const m=newMed();m.ed={novo:1};it.meds.push(m);drawMeds();const b=blocks().pop();b.querySelector('.mf').focus();b.scrollIntoView({block:'nearest'})};
+function head(blk){const m=medOf(blk);if(!m)return;blk.querySelector('.ttl').textContent=medName(m)||'Medicamento '+(+blk.dataset.m+1);blk.querySelector('.iq').textContent=m.quantidade?m.quantidade+' un.':''}
+function domLots(blk){return [...blk.querySelectorAll('.lrows .lr')].map(r=>({lote:r.querySelector('.l').value.trim(),validade:r.querySelector('.v').value.trim(),qtd:r.querySelector('.q').value.trim()}))}
+function syncLots(blk){const it=items[cur],m=medOf(blk);if(it&&m&&it.st!=='ok'){m.lotes=domLots(blk);m.edLotes=1}sum(blk);drawLots(blk)}
+function rows(blk,ls){
+  if(!ls.length)ls=[{lote:'',validade:'',qtd:''}];
+  const cl=c=>c==='baixa'?'lo':c==='media'?'me':'',mi=+blk.dataset.m+1,box=blk.querySelector('.lrows');
+  box.innerHTML=ls.map((x,i)=>`<div class="lr"><input class="l ${x.lote?cl(x.c):'lo'}" value="${esc(x.lote)}" aria-label="Lote ${i+1} do medicamento ${mi}"><input class="v ${x.validade&&okVal(x.validade)?cl(x.c):'lo'}" value="${esc(x.validade)}" placeholder="MM/AAAA" aria-label="Validade do lote ${i+1} do medicamento ${mi}"><input class="q" value="${esc(x.qtd)}" inputmode="numeric" aria-label="Quantidade do lote ${i+1} do medicamento ${mi}"><button type="button" class="x" aria-label="Remover lote ${i+1}">×</button></div>`).join('');
+  box.querySelectorAll('.lr').forEach((r,i)=>{
+    r.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{inp.classList.remove('lo','me');syncLots(blk)}));
+    const v=r.querySelector('.v');v.addEventListener('blur',()=>{v.value=normVal(v.value);v.classList.toggle('lo',!!v.value&&!okVal(v.value));syncLots(blk)});
+    r.querySelector('.x').onclick=()=>{const l=domLots(blk);l.splice(i,1);rows(blk,l);syncLots(blk)};
+  });
+  sum(blk);
+}
+function sum(blk){
+  const l=domLots(blk).filter(x=>x.lote),q=blk.querySelector('[data-k=quantidade]'),t=num(q.value),s=l.reduce((a,x)=>a+num(x.qtd),0),el=blk.querySelector('.lsum');
+  const m=medOf(blk)||{},qn=blk.querySelector('.qn'),pr=num(m.prescrita),man=(m.ed||{}).quantidade;
   const bad=!!(l.length&&t&&s!==t),pd=!!(pr&&t&&pr!==t);
   q.classList.toggle('dv',bad||(pd&&!man));
   qn.textContent=pd?`Receita pede ${pr}, lançado ${t}`+(man?' (ajustado por você)':': confira'):'';qn.className='qn '+(pd?(man?'ok':'dv'):'');
-  if(!l.length||!t){el.textContent='';el.className='';return}
-  el.textContent=s===t?`soma ${s} de ${t} ✓`:`soma ${s} de ${t}: confira`;el.className=s===t?'good':'bad';
+  if(!l.length||!t){el.textContent='';el.className='lsum';return}
+  el.textContent=s===t?`soma ${s} de ${t} ✓`:`soma ${s} de ${t}: confira`;el.className='lsum '+(s===t?'good':'bad');
 }
-$('#i-quantidade').insertAdjacentHTML('afterend','<div id="qn" class="qn" aria-live="polite"></div>');
-function drawLots(){
-  const it=items[cur],box=$('#lots');const l=lots[key($('#i-medicamento').value)]||[];
+function drawLots(blk){
+  const it=items[cur],box=blk.querySelector('.lots');const l=lots[key(blk.querySelector('[data-k=medicamento]').value)]||[];
   if(!it||!l.length){box.innerHTML='';return}
-  const dl=domLots(),have=dl.map(x=>x.lote),opts=l.map((x,i)=>[x,i]).filter(([x])=>!have.includes(x.lote));
+  const dl=domLots(blk),have=dl.map(x=>x.lote),opts=l.map((x,i)=>[x,i]).filter(([x])=>!have.includes(x.lote));
   if(it.st==='ok'||(dl.length&&dl.every(x=>x.lote))||!opts.length){box.innerHTML='';return}
   box.innerHTML='Usados antes deste remédio (clique se for o mesmo):'+opts.map(([x,i])=>`<button type="button" data-i="${i}" class="">${esc(x.lote)} · ${esc(x.validade)}</button>`).join('');
-  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=l[b.dataset.i];const d=domLots();if(d.some(r=>r.lote===x.lote))return;
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=l[b.dataset.i];const d=domLots(blk);if(d.some(r=>r.lote===x.lote))return;
     const e=d.findIndex(r=>!r.lote);if(e>=0)d[e]={...d[e],lote:x.lote,validade:x.validade};else d.push({lote:x.lote,validade:x.validade,qtd:''});
-    if(d.length===1&&!d[0].qtd)d[0].qtd=$('#i-quantidade').value;rows(d);syncLots()});
+    if(d.length===1&&!d[0].qtd)d[0].qtd=blk.querySelector('[data-k=quantidade]').value;rows(blk,d);syncLots(blk)});
 }
 
 function stamp(d){
@@ -259,11 +288,12 @@ function stamp(d){
 }
 
 const DEMO=[
- {medicamento:'Durateston',concentracao:'250mg/mL',quantidade:'5',lotes:[{lote:'191542',validade:'06/2028',qtd:'3'},{lote:'193548',validade:'07/2028',qtd:'2'}],tipo:'branca',receita_num:'004512',data_receita:'10/12/2026',paciente:'Carlos M. Souza',cpf:'',cpfs:[{cpf:'123.456.789-09',onde:'abaixo do CID'},{cpf:'987.654.321-00',onde:'quadro do comprador'}],prescritor:'Dra. Ana Lima',crm:'CRM-DF 12345',farmaceutico:'Poliana Rocha',_c:{cpf:'baixa'}},
- {medicamento:'Durateston',concentracao:'250mg/mL',quantidade:'1',prescrita:'2',lotes:[{lote:'193548',validade:'07/2028',qtd:'1',c:'media'}],tipo:'branca',receita_num:'',data_receita:'11/12/2026',paciente:'Rafael T. Nunes',prescritor:'Dr. Bruno Alves',crm:'CRM-DF 23456',farmaceutico:'Poliana Rocha',_c:{}},
- {medicamento:'Ozivy',concentracao:'1mg',quantidade:'2',lotes:[{lote:'5U6091',validade:'12/2026',qtd:'2'}],tipo:'branca',receita_num:'004514',data_receita:'12/12/2026',paciente:'Márcia F. Dias',prescritor:'Dra. Júlia Prado',crm:'CRM-DF 34567',farmaceutico:'Poliana Rocha',_c:{medicamento:'baixa',quantidade:'media'}},
- {medicamento:'Rivotril',concentracao:'2mg',quantidade:'30',lotes:[{lote:'R4521',validade:'03/2027',qtd:'30'}],tipo:'azul',receita_num:'DF 2026 0458123',data_receita:'12/12/2026',paciente:'José A. Ramos',prescritor:'Dr. Paulo Mendes',crm:'CRM-GO 9876',farmaceutico:'Poliana Rocha',_c:{crm:'baixa'}}
+ {meds:[{medicamento:'Durateston',concentracao:'250mg/mL',quantidade:'5',lotes:[{lote:'191542',validade:'06/2028',qtd:'3'},{lote:'193548',validade:'07/2028',qtd:'2'}]}],tipo:'branca',receita_num:'004512',data_receita:'10/12/2026',paciente:'Carlos M. Souza',cpf:'',cpfs:[{cpf:'123.456.789-09',onde:'abaixo do CID'},{cpf:'987.654.321-00',onde:'quadro do comprador'}],prescritor:'Dra. Ana Lima',crm:'CRM-DF 12345',farmaceutico:'Poliana Rocha',_c:{cpf:'baixa'}},
+ {meds:[{medicamento:'Durateston',concentracao:'250mg/mL',quantidade:'1',prescrita:'2',lotes:[{lote:'193548',validade:'07/2028',qtd:'1',c:'media'}]}],tipo:'branca',receita_num:'',data_receita:'11/12/2026',paciente:'Rafael T. Nunes',prescritor:'Dr. Bruno Alves',crm:'CRM-DF 23456',farmaceutico:'Poliana Rocha',_c:{}},
+ {meds:[{medicamento:'Amoxicilina',concentracao:'500mg',quantidade:'2',prescrita:'2',lotes:[{lote:'AMX2291',validade:'09/2027',qtd:'2'}]},{medicamento:'Azitromicina',concentracao:'500mg',quantidade:'1',prescrita:'1',lotes:[{lote:'AZ7731',validade:'04/2027',qtd:'1',c:'media'}]}],tipo:'antimicrobiano',receita_num:'',data_receita:'12/12/2026',paciente:'Márcia F. Dias',prescritor:'Dra. Júlia Prado',crm:'CRM-DF 34567',farmaceutico:'Poliana Rocha',_c:{}},
+ {meds:[{medicamento:'Rivotril',concentracao:'2mg',quantidade:'30',lotes:[{lote:'R4521',validade:'03/2027',qtd:'30'}]}],tipo:'azul',receita_num:'DF 2026 0458123',data_receita:'12/12/2026',paciente:'José A. Ramos',prescritor:'Dr. Paulo Mendes',crm:'CRM-GO 9876',farmaceutico:'Poliana Rocha',_c:{crm:'baixa'}}
 ];
+const flat=d=>({...d,medicamento:d.meds.map(medName).join(' + '),concentracao:'',quantidade:d.meds.map(m=>m.quantidade).join(' + '),lotes:d.meds.flatMap(m=>m.lotes)});
 
 function steps(){
   const any=items.length,reading=items.some(i=>i.st==='lendo'),rev=items.some(i=>i.st==='revisar'),done=items.some(i=>i.st==='ok');
@@ -272,7 +302,7 @@ function steps(){
 }
 function drawQueue(){
   $('#qc').textContent=items.filter(i=>i.st!=='ok').length+' pendentes';
-  $('#ql').innerHTML=items.length?items.map((it,i)=>{const t=it.data?.medicamento?(it.data.medicamento+' '+(it.data.concentracao||'')):(it.imgs?it.imgs.length+(it.imgs.length>1?' fotos':' foto'):it.name);const s={lendo:'Lendo…',revisar:'Conferir',ok:'Confirmada ✓',erro:'Preencher à mão'}[it.st];return `<li><button type="button" data-i="${i}" aria-current="${i===cur}"><span class="n">${it.id}</span><span class="t">${esc(t)}</span><span class="s ${it.st==='ok'?'ok':it.st==='revisar'?'rev':''}">${s}</span></button></li>`}).join(''):'<li class="empty">Fila vazia.</li>';
+  $('#ql').innerHTML=items.length?items.map((it,i)=>{const ms=(it.meds||[]).filter(m=>m.medicamento);const t=ms.length?medName(ms[0])+(ms.length>1?' + '+(ms.length-1):''):(it.imgs?it.imgs.length+(it.imgs.length>1?' fotos':' foto'):it.name);const s={lendo:'Lendo…',revisar:'Conferir',ok:'Confirmada ✓',erro:'Preencher à mão'}[it.st];return `<li><button type="button" data-i="${i}" aria-current="${i===cur}"><span class="n">${it.id}</span><span class="t">${esc(t)}</span><span class="s ${it.st==='ok'?'ok':it.st==='revisar'?'rev':''}">${s}</span></button></li>`}).join(''):'<li class="empty">Fila vazia.</li>';
   $('#ql').querySelectorAll('button').forEach(b=>b.onclick=()=>open(+b.dataset.i));
   steps();
 }
@@ -289,12 +319,13 @@ function open(i){
   $('#l-farmaceutico').innerHTML=farm&&$('#i-farmaceutico').value===farm?'Dispensado por <em>(lembrado)</em>':'Dispensado por';
   applyTipo();
   drawCpfs();
-  rows((it.lotes||[]).map(x=>({...x})));
+  drawMeds();
   $('#fstat').textContent=it.st==='ok'?'já confirmada':it.st==='erro'?(it.err||''):'receita '+it.id;
-  drawLots();sum();drawQueue();
+  drawQueue();
   lock(it.st==='ok');
   if(it.st==='ok')return;
-  const first=F.find(([k])=>c[k]==='baixa'&&!(k==='receita_num'&&!notif(d.tipo)));($('#i-'+(first?first[0]:'medicamento'))).focus({preventScroll:true});
+  const lowMed=document.querySelector('#meds .mf.lo');if(lowMed){lowMed.focus({preventScroll:true});return}
+  const first=F.find(([k])=>c[k]==='baixa'&&!(k==='receita_num'&&!notif(d.tipo)));(first?$('#i-'+first[0]):document.querySelector('#meds .mf')).focus({preventScroll:true});
 }
 function lock(on){
   $('#fm').querySelectorAll('input,select,textarea,button').forEach(el=>{if(el.id!=='ok'&&el.id!=='del')el.disabled=on});
@@ -319,52 +350,66 @@ $('#fm').onsubmit=e=>{
   if(it.st==='ok'){it.st='revisar';drawDone();open(cur);toast('Receita '+it.id+' voltou para conferência. Corrija e confirme de novo.');return}
   if(it.st==='lendo'){toast('Aguarde a leitura terminar');return}
   const d={};F.forEach(([k])=>d[k]=$('#i-'+k).value.trim());
-  const ls=domLots().map(x=>({...x,validade:normVal(x.validade)})).filter(x=>x.lote||x.validade||x.qtd);
-  if(ls.length===1&&!ls[0].qtd)ls[0].qtd=d.quantidade;
-  if(!d.medicamento){toast('Preencha o medicamento');return}
+  const meds=[];
+  for(const blk of blocks()){
+    const n=blocks().length>1?`Medicamento ${+blk.dataset.m+1}: `:'',old=medOf(blk)||{},m={prescrita:old.prescrita||''};
+    MF.forEach(([k])=>m[k]=blk.querySelector(`[data-k=${k}]`).value.trim());
+    const ls=domLots(blk).map(x=>({...x,validade:normVal(x.validade)})).filter(x=>x.lote||x.validade||x.qtd);
+    if(ls.length===1&&!ls[0].qtd)ls[0].qtd=m.quantidade;
+    const fail=(msg,el)=>{rows(blk,ls);toast(n+msg);(el||blk.querySelector('.mf')).focus();blk.scrollIntoView({block:'nearest'});return true};
+    if(!m.medicamento){fail('preencha o nome do medicamento');return}
+    if(!ls.length||ls.some(x=>!x.lote)){fail('preencha o número de cada lote',blk.querySelector('.lrows .l'));return}
+    const bad=ls.find(x=>!okVal(x.validade));if(bad){fail(`validade do lote ${bad.lote} deve ser MM/AAAA, ex. 06/2028`,blk.querySelector('.lrows .v'));return}
+    if(ls.some(x=>!num(x.qtd))){fail('informe a quantidade de cada lote',blk.querySelector('.lrows .q'));return}
+    const s=ls.reduce((a,x)=>a+num(x.qtd),0);
+    if(num(m.quantidade)&&s!==num(m.quantidade)){fail(`a soma dos lotes (${s}) é diferente da quantidade total (${num(m.quantidade)})`,blk.querySelector('[data-k=quantidade]'));return}
+    if(!m.quantidade)m.quantidade=String(s);
+    m.lotes=ls.map(({c,...x})=>x);m.conf={};m.ed=old.ed||{};m.edLotes=old.edLotes;meds.push(m);
+  }
   if((it.cpfs||[]).length&&!it.cpfOk){toast('Confirme o CPF com o cliente: clique no CPF certo ou digite');$('#i-cpf').focus();return}
   if(notif(d.tipo)&&!d.receita_num){toast('Notificação amarela ou azul precisa do número impresso nela');$('#i-receita_num').focus();return}
-  if(!ls.length||ls.some(x=>!x.lote)){rows(ls);toast('Preencha o número de cada lote');return}
-  const bad=ls.find(x=>!okVal(x.validade));if(bad){rows(ls);toast(`Validade do lote ${bad.lote} deve ser MM/AAAA, ex. 06/2028`);return}
-  if(ls.some(x=>!num(x.qtd))){rows(ls);toast('Informe a quantidade de cada lote');return}
-  const s=ls.reduce((a,x)=>a+num(x.qtd),0);
-  if(num(d.quantidade)&&s!==num(d.quantidade)){rows(ls);toast(`A soma dos lotes (${s}) é diferente da quantidade total (${num(d.quantidade)})`);return}
-  if(!d.quantidade)d.quantidade=String(s);
-  if((it.data||{}).prescrita)d.prescrita=it.data.prescrita;
   if(it.st!=='ok')times.push((Date.now()-openedAt)/1000);
-  it.data=d;it.lotes=ls.map(({c,...x})=>x);it.conf={};it.st='ok';
+  it.data=d;it.meds=meds;it.conf={};it.st='ok';
   if(d.farmaceutico){farm=d.farmaceutico;try{localStorage.setItem('rx-farm',farm)}catch(e){}}
-  const kk=key(d.medicamento);lots[kk]=lots[kk]||[];for(const x of it.lotes)if(!lots[kk].some(y=>y.lote===x.lote))lots[kk].unshift({lote:x.lote,validade:x.validade});saveLots();
+  for(const m of meds){const kk=key(m.medicamento);lots[kk]=lots[kk]||[];for(const x of m.lotes)if(!lots[kk].some(y=>y.lote===x.lote))lots[kk].unshift({lote:x.lote,validade:x.validade})}saveLots();
   drawDone();next();
 };
 $('#skip').onclick=()=>{if(cur>=0)next()};
+function clearForm(){cur=-1;drawQueue();$('#view').innerHTML='<div class="ph"><strong>Nenhuma receita</strong>Clique em “Nova receita” para enviar fotos.</div>';$('#thumbs').innerHTML='';F.forEach(([k])=>{$('#i-'+k).value='';$('#i-'+k).className=''});$('#meds').innerHTML='';$('#mcount').textContent='';$('#cpfs').innerHTML='';$('#fstat').textContent=''}
 $('#del').onclick=()=>{const b=$('#del');if(cur<0)return;
   if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Confirmar exclusão';clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('armed');b.textContent='Excluir receita'},3000);return}
   b.classList.remove('armed');b.textContent='Excluir receita';
   const it=items[cur];(it.imgs||[]).forEach(m=>URL.revokeObjectURL(m.url));items.splice(cur,1);toast('Receita excluída');drawDone();
-  if(!items.length){cur=-1;drawQueue();$('#view').innerHTML='<div class="ph"><strong>Nenhuma receita</strong>Clique em “Nova receita” para enviar fotos.</div>';$('#thumbs').innerHTML='';F.forEach(([k])=>{$('#i-'+k).value='';$('#i-'+k).className=''});rows([]);$('#lots').innerHTML='';$('#fstat').textContent='';return}
+  if(!items.length){clearForm();return}
   open(Math.min(cur,items.length-1))};
 
 function drawDone(){
   const ok=items.filter(i=>i.st==='ok');
   $('#k1').textContent=ok.length;
   if(times.length){const a=times.reduce((x,y)=>x+y,0)/times.length;$('#k2').textContent=Math.round(a)+' s';const m=Math.round(a*300/60);$('#k3').textContent=m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min'}
-  $('#tb').innerHTML=ok.length?ok.map(it=>{const d=it.data;return `<tr><td>${it.id}</td><td>${esc(d.medicamento+' '+d.concentracao)}</td><td>${esc(d.quantidade)}</td><td>${it.lotes.map(x=>`<span class="lt">${esc(x.lote)} · ${esc(x.qtd)} un · ${esc(x.validade)}</span>`).join('')}</td><td>${esc(d.receita_num)}</td><td>${esc(d.paciente)}</td><td>${esc(d.prescritor)}</td><td>${esc(d.crm)}</td><td><span class="acts"><button type="button" class="ed" data-id="${it.id}">Editar</button><button type="button" class="rm" data-id="${it.id}">Excluir</button></span></td></tr>`}).join(''):'<tr><td colspan="9" class="empty">Nada confirmado ainda.</td></tr>';
+  const acts=id=>`<span class="acts"><button type="button" class="ed" data-id="${id}">Editar</button><button type="button" class="rm" data-id="${id}">Excluir</button></span>`;
+  const lt=m=>m.lotes.map(x=>`<span class="lt">${esc(x.lote)} · ${esc(x.qtd)} un · ${esc(x.validade)}</span>`).join('');
+  $('#tb').innerHTML=ok.length?ok.map(it=>{const d=it.data,ms=it.meds||[];
+    const dk=ms.map((m,i)=>`<tr class="dk${i<ms.length-1?' g':''}"><td>${it.id}</td><td>${esc(medName(m))}</td><td>${esc(m.quantidade)}</td><td>${lt(m)}</td><td>${esc(d.receita_num)}</td><td>${esc(d.paciente)}</td><td>${esc(d.prescritor)}</td><td>${esc(d.crm)}</td><td>${i===0?acts(it.id):''}</td></tr>`).join('');
+    const mb=`<tr class="mb"><td colspan="9"><div class="mc"><div class="top"><span class="nb">#${it.id}</span>${ms.length>1?`<b>${ms.length} medicamentos</b>`:`<b>${esc(medName(ms[0]||{}))}</b><span class="q">${esc((ms[0]||{}).quantidade)} <small>un.</small></span>`}</div>`+
+      (ms.length>1?ms.map(m=>`<div class="md"><b>${esc(medName(m))}</b><span class="q">${esc(m.quantidade)} <small>un.</small></span><div class="ls">${lt(m)}</div></div>`).join(''):`<div class="ls">${lt(ms[0]||{lotes:[]})}</div>`)+
+      `<div class="who">${esc(d.paciente)}<small>${esc(d.prescritor)}</small></div><div class="act2">${acts(it.id)}</div></div></td></tr>`;
+    return dk+mb}).join(''):'<tr><td colspan="9" class="empty">Nada confirmado ainda.</td></tr>';
   $('#tb').querySelectorAll('button.ed').forEach(b=>b.onclick=()=>{const k=items.findIndex(x=>x.id===+b.dataset.id);if(k<0)return;items[k].st='revisar';drawDone();open(k);$('#form').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});toast('Receita '+b.dataset.id+' voltou para conferência. Corrija e confirme de novo.')});
   $('#tb').querySelectorAll('button.rm').forEach(b=>b.onclick=()=>{
     if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Confirmar';setTimeout(()=>{if(b.isConnected){b.classList.remove('armed');b.textContent='Excluir'}},3000);return}
     const k=items.findIndex(x=>x.id===+b.dataset.id);if(k<0)return;(items[k].imgs||[]).forEach(m=>URL.revokeObjectURL(m.url));items.splice(k,1);
     if(cur===k){cur=-1}else if(cur>k)cur--;drawDone();drawQueue();toast('Receita '+b.dataset.id+' excluída');
-    if(cur<0){if(items.length)open(0);else{$('#view').innerHTML='<div class="ph"><strong>Nenhuma receita</strong>Clique em “Nova receita” para enviar fotos.</div>';$('#thumbs').innerHTML=''}}});
+    if(cur<0){if(items.length)open(0);else clearForm()}});
 }
-const COLS=[['Medicamento',d=>d.medicamento],['Concentração',d=>d.concentracao],['Qtd total',d=>d.quantidade],['Lote',(d,x)=>x.lote],['Validade',(d,x)=>x.validade],['Qtd do lote',(d,x)=>x.qtd],['Tipo de receita',d=>(TIPOS.find(t=>t[0]===d.tipo)||['',''])[1]],['Nº da receita',d=>d.receita_num],['Data da receita',d=>d.data_receita],['Paciente',d=>d.paciente],['CPF do paciente',d=>d.cpf],['Prescritor',d=>d.prescritor],['CRM / UF',d=>d.crm],['Dispensado por',d=>d.farmaceutico]];
-function csv(){const ok=items.filter(i=>i.st==='ok');const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return [COLS.map(c=>q(c[0])).join(';'),...ok.flatMap(it=>it.lotes.map(x=>COLS.map(c=>q(c[1](it.data,x))).join(';')))].join('\r\n')}
+const COLS=[['Nº interno',(d,x,it)=>it.id],['Medicamento',d=>d.medicamento],['Concentração',d=>d.concentracao],['Qtd total',d=>d.quantidade],['Lote',(d,x)=>x.lote],['Validade',(d,x)=>x.validade],['Qtd do lote',(d,x)=>x.qtd],['Tipo de receita',d=>(TIPOS.find(t=>t[0]===d.tipo)||['',''])[1]],['Nº da receita',d=>d.receita_num],['Data da receita',d=>d.data_receita],['Paciente',d=>d.paciente],['CPF do paciente',d=>d.cpf],['Prescritor',d=>d.prescritor],['CRM / UF',d=>d.crm],['Dispensado por',d=>d.farmaceutico]];
+function csv(){const ok=items.filter(i=>i.st==='ok');const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return [COLS.map(c=>q(c[0])).join(';'),...ok.flatMap(it=>(it.meds||[]).flatMap(m=>{const d={...it.data,...m};return m.lotes.map(x=>COLS.map(c=>q(c[1](d,x,it))).join(';'))}))].join('\r\n')}
 $('#copy').onclick=async()=>{const t=csv().replace(/;/g,'\t').replace(/"/g,'');try{await navigator.clipboard.writeText(t);toast('Tabela copiada. Cole no Excel ou na planilha.')}catch(e){toast('Não foi possível copiar aqui')}};
 $('#csv').onclick=async()=>{if(!items.some(i=>i.st==='ok')){toast('Confirme ao menos uma receita');return}const dl=await dlP;if(!dl){$('#copy').click();return}try{await dl.save({filename:'receitas-'+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+'.csv',data:'\ufeff'+csv()})}catch(e){toast('Download cancelado')}};
 
 $('#demo').onclick=()=>{
-  DEMO.forEach(d=>{const it={id:++seq,name:'Exemplo',svg:stamp(d),st:'lendo',demo:1};items.push(it);
-    setTimeout(()=>{const {_c,lotes,cpfs,...data}=d;it.cpfs=cpfs||[];it.cpfOk=!it.cpfs.length;it.data=data;it.lotes=lotes.map(x=>({...x}));it.conf=_c;it.st='revisar';drawQueue();if(items[cur]===it)open(cur)},700+it.id*450)});
+  DEMO.forEach(d=>{const it={id:++seq,name:'Exemplo',svg:stamp(flat(d)),st:'lendo',demo:1};items.push(it);
+    setTimeout(()=>{const {_c,meds,cpfs,...data}=d;it.cpfs=cpfs||[];it.cpfOk=!it.cpfs.length;it.data=data;it.meds=meds.map(m=>({...newMed(),...m,lotes:m.lotes.map(x=>({...x})),conf:{},ed:{}}));it.conf=_c;it.st='revisar';drawQueue();if(items[cur]===it)open(cur)},700+it.id*450)});
   if(cur<0||items[cur].st==='ok')open(items.length-DEMO.length);else drawQueue();
 };
 
@@ -373,21 +418,46 @@ async function shrink(file){
   const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   return new Promise(r=>c.toBlob(r,'image/jpeg',.85));
 }
-const PROMPT=`Você lê fotos de UMA dispensação de medicamento com receita retida, numa farmácia no Brasil. As fotos são todas da mesma venda e podem incluir:
-- a receita médica (paciente, CPF, prescritor, CRM, data, medicamento e quantidade prescrita);
+const PROMPT=`Você lê fotos de UMA dispensação com receita retida, numa farmácia no Brasil. As fotos são todas da mesma venda e podem incluir:
+- a receita médica (paciente, CPF, prescritor, CRM, data, os medicamentos e a quantidade prescrita de cada um);
 - o carimbo da farmácia preenchido à mão pelo farmacêutico (medicamento, quantidade dispensada, lote, validade, nº da receita, assinatura);
-- as caixas do medicamento (nome, concentração, e o lote e a validade impressos, como "L:191542 V:06/2028").
+- as caixas dos medicamentos (nome, concentração, e o lote e a validade impressos, como "L:191542 V:06/2028").
 Combine as informações de todas as fotos num único registro.
-LOTES: uma venda pode ter caixas de lotes diferentes. Liste CADA lote diferente com a validade e a quantidade de unidades daquele lote (conte as caixas de cada lote nas fotos; se o carimbo informar quantidades por lote, use o carimbo). Não descarte nenhum lote que aparecer. Validade sempre como MM/AAAA (ex. 06/2028). Se nenhuma foto mostrar lote, "lotes" = [].
-QUANTIDADE TOTAL ("quantidade"): NUNCA deixe vazia se houver qualquer quantidade nas fotos. Prefira a quantidade dispensada no carimbo; sem carimbo, use a soma das caixas fotografadas; sem carimbo e sem caixas, repita a quantidade prescrita na receita.
+MEDICAMENTOS ("medicamentos"): uma receita pode ter VÁRIOS medicamentos diferentes. Crie um item para CADA medicamento diferente que aparecer na receita, no carimbo ou nas caixas. Nunca junte dois medicamentos diferentes no mesmo item.
+LOTES: ligue cada caixa ao seu medicamento pelo nome impresso nela. Se a foto do lote não mostrar o nome do remédio, use a aparência da caixa (cor, laboratório) comparando com as outras fotos e marque esse lote com "c" = "media". Um medicamento pode ter caixas de lotes diferentes: liste CADA lote com a validade e a quantidade de unidades daquele lote (conte as caixas; se o carimbo informar quantidades por lote, use o carimbo). Não descarte nenhum lote. Validade sempre como MM/AAAA (ex. 06/2028). Sem lote nas fotos, "lotes" = [].
+QUANTIDADE TOTAL de cada medicamento ("quantidade"): NUNCA deixe vazia se houver qualquer quantidade nas fotos. Prefira a quantidade dispensada no carimbo; sem carimbo, use a soma das caixas daquele medicamento; sem carimbo e sem caixas, repita a quantidade prescrita.
 Não invente: se um campo estiver ilegível ou ausente, deixe "v" vazio e "c" = "baixa". Use "c" = "media" quando houver dúvida na leitura de algum caractere.
 TIPO DE RECEITA ("tipo"): "branca" se for Receita de Controle Especial (papel branco, 1ª e 2ª via); "amarela" se for Notificação de Receita A; "azul" se for Notificação de Receita B ou B2; "antimicrobiano" se for receita de antibiótico; "outra" nos demais casos. Se não houver foto da receita, deixe vazio.
 NÚMERO ("receita_num"): só o número impresso na notificação (amarela ou azul) ou o número escrito no campo "Receita Nº" do carimbo. Receitas brancas normalmente não têm número: nesse caso deixe vazio com "c" = "alta".
-Campos: medicamento (nome comercial), concentracao (ex. 1mg), quantidade (total, só o número; veja QUANTIDADE TOTAL), quantidade_prescrita (quanto o médico prescreveu na receita, só o número; ex. "5 AMPS" = 5), tipo, receita_num, data_receita (DD/MM/AAAA), paciente, cpf (CPF do paciente), prescritor, crm (ex. CRM-DF 12345), farmaceutico (nome de quem assinou o carimbo).
-CPFS ("cpfs"): liste TODOS os CPFs que aparecem nas fotos, cada um com onde aparece em poucas palavras (ex.: "linha Paciente", "abaixo do CID", "Identificação do Comprador"). Não decida de quem é cada um: o farmacêutico confirma com o cliente.
+Campos de cada medicamento: medicamento (nome comercial ou genérico), concentracao (ex. 1mg), quantidade (total, só o número), quantidade_prescrita (quanto o médico prescreveu, só o número; ex. "5 AMPS" = 5), lotes.
+Campos da receita (valem para todos): tipo, receita_num, data_receita (DD/MM/AAAA), paciente, cpf (CPF do paciente), prescritor, crm (ex. CRM-DF 12345), farmaceutico (nome de quem assinou o carimbo).
+CPFS ("cpfs"): liste TODOS os CPFs que aparecem nas fotos, cada um com onde aparece em poucas palavras. Não decida de quem é cada um: o farmacêutico confirma com o cliente.
 Responda SOMENTE com JSON neste formato, sem texto antes ou depois:
-{"medicamento":{"v":"","c":"alta"},"concentracao":{"v":"","c":"alta"},"quantidade":{"v":"","c":"alta"},"quantidade_prescrita":{"v":"","c":"alta"},...,"lotes":[{"lote":"","validade":"","quantidade":"","c":"alta"}],"cpfs":[{"cpf":"","onde":""}]}`;
-function keepManual(it){const ed=it.ed||{},d={},c={};F.forEach(([k])=>{if(ed[k]&&it.data&&it.data[k]){d[k]=it.data[k];c[k]='alta'}});it.data=d;it.conf=c;if(!it.edLotes)it.lotes=[]}
+{"medicamentos":[{"medicamento":{"v":"","c":"alta"},"concentracao":{"v":"","c":"alta"},"quantidade":{"v":"","c":"alta"},"quantidade_prescrita":{"v":"","c":"alta"},"lotes":[{"lote":"","validade":"","quantidade":"","c":"alta"}]}],"tipo":{"v":"","c":"alta"},"receita_num":{"v":"","c":"alta"},...,"cpfs":[{"cpf":"","onde":""}]}`;
+function keepManual(it){
+  const ed=it.ed||{},d={},c={};F.forEach(([k])=>{if(ed[k]&&it.data&&it.data[k]){d[k]=it.data[k];c[k]='alta'}});it.data=d;it.conf=c;
+  it.meds=(it.meds||[]).filter(medEdited).map(m=>{const n={...newMed(),ed:m.ed||{},edLotes:m.edLotes};MF.forEach(([k])=>{if((m.ed||{})[k]){n[k]=m[k];n.conf[k]='alta'}});if(m.edLotes)n.lotes=m.lotes;return n});
+}
+const vv=x=>String((x&&typeof x==='object'?x.v:x)??'').trim();
+function aiMeds(j){
+  let l=Array.isArray(j.medicamentos)?j.medicamentos:[];
+  if(!l.length&&j.medicamento)l=[{medicamento:j.medicamento,concentracao:j.concentracao,quantidade:j.quantidade,quantidade_prescrita:j.quantidade_prescrita,lotes:j.lotes}];
+  return l.map(x=>{const m=newMed();MF.forEach(([k])=>{const o=x[k]||{},v=vv(o);m[k]=v;m.conf[k]=v?(o.c||'alta'):'baixa'});m.prescrita=vv(x.quantidade_prescrita);
+    m.lotes=(Array.isArray(x.lotes)?x.lotes:[]).map(y=>({lote:String(y.lote??'').trim(),validade:normVal(y.validade),qtd:String(y.quantidade??'').trim(),c:y.c||'alta'})).filter(y=>y.lote);
+    if(!m.quantidade){const v=m.lotes.reduce((a,y)=>a+num(y.qtd),0)||num(m.prescrita);if(v){m.quantidade=String(v);m.conf.quantidade='media'}}
+    return m}).filter(m=>m.medicamento||m.lotes.length);
+}
+function mergeMeds(old,fresh){
+  const out=[],used=new Set();
+  for(const n of fresh){
+    const i=old.findIndex((o,k)=>!used.has(k)&&medEdited(o)&&key(o.medicamento)&&key(o.medicamento)===key(n.medicamento));
+    if(i<0){out.push(n);continue}
+    used.add(i);const o=old[i],m={...n,ed:o.ed||{},edLotes:o.edLotes,conf:{...n.conf}};
+    MF.forEach(([k])=>{if((o.ed||{})[k]){m[k]=o[k];m.conf[k]='alta'}});if(o.edLotes)m.lotes=o.lotes;out.push(m);
+  }
+  old.forEach((o,k)=>{if(!used.has(k)&&medEdited(o)&&(o.medicamento||o.lotes.length))out.push(o)});
+  return out;
+}
 async function read(it,fresh){
   if(fresh)keepManual(it);
   try{
@@ -401,19 +471,17 @@ async function read(it,fresh){
       if(od[k]&&((it.ed||{})[k]||!v||rk[oc[k]]>rk[c])){it.data[k]=od[k];it.conf[k]=oc[k]||'alta'}else{it.data[k]=v;it.conf[k]=c}});
     const cl=[];for(const x of (Array.isArray(j.cpfs)?j.cpfs:[])){const c=fmtCpf(x&&x.cpf);if(c&&!cl.some(y=>y.cpf===c))cl.push({cpf:c,onde:String((x&&x.onde)||'').trim().slice(0,40)})}
     it.cpfs=cl;
-    {const x=j.quantidade_prescrita,v=String((x&&typeof x==='object'?x.v:x)??'').trim();it.data.prescrita=v||od.prescrita||''}
-    if(!it.data.quantidade){const sl=(Array.isArray(j.lotes)?j.lotes:[]).reduce((a,x)=>a+num(x&&x.quantidade),0),pv=num(it.data.prescrita),v=sl||pv;if(v){it.data.quantidade=String(v);it.conf.quantidade='media'}}
     if(!(it.ed||{}).cpf){it.cpfOk=0;if(cl.length===1){it.data.cpf=cl[0].cpf;it.conf.cpf='media'}else if(cl.length>1){it.data.cpf='';it.conf.cpf='baixa'}}
-    const nl=(Array.isArray(j.lotes)?j.lotes:[]).map(x=>({lote:String(x.lote??'').trim(),validade:normVal(x.validade),qtd:String(x.quantidade??'').trim(),c:x.c||'alta'})).filter(x=>x.lote);
-    if(!it.edLotes&&(nl.length||fresh))it.lotes=nl;
+    it.meds=mergeMeds(it.meds||[],aiMeds(j));
     it.st='revisar';
-  }catch(e){it.st=it.data&&Object.values(it.data).some(Boolean)?'revisar':'erro';it.err=e.code==='rate_limited'?'limite de uso atingido, tente depois':(e.message||'falha na leitura');it.data=it.data||{};it.conf=it.conf||{};toast('Leitura: '+it.err)}
+    if(it.meds.length>1)toast(`A IA encontrou ${it.meds.length} medicamentos nesta receita`);
+  }catch(e){it.st=(it.data&&Object.values(it.data).some(Boolean))||(it.meds||[]).length?'revisar':'erro';it.err=e.code==='rate_limited'?'limite de uso atingido, tente depois':(e.message||'falha na leitura');it.data=it.data||{};it.conf=it.conf||{};toast('Leitura: '+it.err)}
   drawQueue();if(items[cur]===it)open(cur);
 }
 $('#file').onchange=async e=>{
   const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
   if(items.some(x=>x.demo)){const keep=items.filter(x=>!x.demo);if(cur>=0&&items[cur].demo)cur=-1;else if(cur>=0)cur=keep.indexOf(items[cur]);items=keep;times=[];if(!items.length)seq=0;drawDone();drawQueue();toast('Exemplos removidos. Agora só as suas receitas.')}
-  const it={id:++seq,name:fs.length+(fs.length>1?' fotos':' foto'),imgs:[],sel:0,st:'lendo'};
+  const it={id:++seq,name:fs.length+(fs.length>1?' fotos':' foto'),imgs:[],sel:0,st:'lendo',meds:[]};
   for(const f of fs)it.imgs.push(await prep(f));
   items.push(it);open(items.length-1);await read(it);
 };
