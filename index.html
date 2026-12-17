@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Receitas do dia</title>
-<meta name="claude:search" content="Demonstração de uma ferramenta para lançar receitas retidas de farmácia: o farmacêutico fotografa a receita, o carimbo escrito à mão e a caixa do remédio, e a IA junta tudo num registro com medicamento, lote, validade, paciente e prescritor, e ele só confere e confirma. Fila de receitas, foto ao lado do formulário, lotes lembrados e exportação em planilha.">
+<meta name="claude:search" content="Demonstração de uma ferramenta para lançar receitas retidas de farmácia: o farmacêutico fotografa a receita, o carimbo escrito à mão e as caixas do remédio, e a IA junta tudo num registro com medicamento, cada lote com sua validade e quantidade, paciente e prescritor, e ele só confere e confirma. Fila de receitas, foto ao lado do formulário, lotes lembrados e exportação em planilha.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=Caveat:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -60,8 +60,16 @@ form{padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
 .f label{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:6px}
 .f label i{font-style:normal;font-weight:700;color:var(--acc)}
 .f input{min-height:44px;font-size:16px;padding:6px 10px;border:1.5px solid var(--line);border-radius:4px;background:var(--panel)}
-.f input.lo{border-color:var(--acc);background:var(--acc2)}
-.f input.me{background:var(--warn)}
+.f input.lo,.lr input.lo{border-color:var(--acc);background:var(--acc2)}
+.f input.me,.lr input.me{background:var(--warn)}
+.lotbox{grid-column:1/-1;border:1.5px solid var(--line);border-radius:4px;padding:10px}
+.lh{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-bottom:6px}
+.lh b{color:var(--ink);font-weight:500}#lsum.bad{color:var(--acc);font-weight:700}#lsum.good{color:var(--ok)}
+.lr,.lcap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 64px 44px;gap:6px}
+.lr{margin-bottom:6px}.lcap{font-size:12px;color:var(--mut)}
+.lr input{min-height:44px;font-size:16px;padding:6px 8px;border:1.5px solid var(--line);border-radius:4px;background:var(--panel);width:100%}
+.lr button{padding:0;min-height:44px;border-width:1px;font-size:20px;line-height:1}
+#addlot{min-height:36px;font-size:14px;border-width:1px}
 .lots{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
 .lots button{min-height:36px;padding:0 10px;font-size:14px;border-width:1px}
 .lots button.sel{background:var(--ink);color:var(--panel)}
@@ -120,52 +128,80 @@ th{font-size:13px;color:var(--mut);font-weight:500;border-bottom:2px solid var(-
     <div><strong id="k3" class="a">–</strong><span>para 300 receitas nesse ritmo</span></div>
   </div>
   <div class="tbar"><h2>Prontas para lançar</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="copy" type="button">Copiar tabela</button><button id="csv" type="button" class="pri">Baixar planilha (CSV)</button></div></div>
-  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Medicamento</th><th>Qtd</th><th>Lote</th><th>Validade</th><th>Receita</th><th>Paciente</th><th>Prescritor</th><th>CRM</th></tr></thead><tbody id="tb"><tr><td colspan="9" class="empty">Nada confirmado ainda.</td></tr></tbody></table></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Medicamento</th><th>Qtd</th><th>Lotes (qtd · validade)</th><th>Receita</th><th>Paciente</th><th>Prescritor</th><th>CRM</th></tr></thead><tbody id="tb"><tr><td colspan="8" class="empty">Nada confirmado ainda.</td></tr></tbody></table></div>
   <p class="note">Demonstração: os exemplos são fictícios. As fotos ficam só neste navegador e são enviadas apenas para a leitura pela IA. No sistema real, esta tabela vira o arquivo de importação ou alimenta o robô que digita no sistema da farmácia.</p>
 </section>
 <div id="toast" role="status"></div>
 
 <script>
 {
-const F=[['medicamento','Medicamento',1],['concentracao','Concentração'],['quantidade','Quantidade'],['lote','Lote'],['validade','Validade (MM/AAAA)'],['receita_num','Nº da receita'],['data_receita','Data da receita'],['paciente','Paciente',1],['cpf','CPF do paciente'],['prescritor','Prescritor'],['crm','CRM / UF'],['farmaceutico','Dispensado por',1]];
+const F=[['medicamento','Medicamento',1],['concentracao','Concentração'],['quantidade','Quantidade total'],['receita_num','Nº da receita'],['data_receita','Data da receita'],['paciente','Paciente',1],['cpf','CPF do paciente'],['prescritor','Prescritor'],['crm','CRM / UF'],['farmaceutico','Dispensado por',1]];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600)};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3200)};
 let items=[],cur=-1,times=[],openedAt=0,seq=0;
 let lots={};try{lots=JSON.parse(localStorage.getItem('rx-lots')||'{}')}catch(e){}
 if(!lots['durateston'])lots['durateston']=[{lote:'191542',validade:'06/2028'},{lote:'193548',validade:'07/2028'}];
 const saveLots=()=>{try{localStorage.setItem('rx-lots',JSON.stringify(lots))}catch(e){}};
 const key=m=>(m||'').toLowerCase().split(/\s+/)[0]||'';
+const num=v=>{const n=parseInt(String(v??'').replace(/\D/g,''),10);return isNaN(n)?0:n};
+const normVal=v=>{v=String(v??'').trim();const m=v.match(/^(\d{1,2})\s*[\/\-. ]\s*(\d{2}|\d{4})$/);if(!m)return v;const mm=+m[1];if(mm<1||mm>12)return v;return String(mm).padStart(2,'0')+'/'+(m[2].length===2?'20'+m[2]:m[2])};
+const okVal=v=>/^(0[1-9]|1[0-2])\/20\d\d$/.test(v);
 const sampleP=(window.claude&&claude.use?claude.use('sample'):Promise.resolve(null)).catch(()=>null);
 const dlP=(window.claude&&claude.use?claude.use('downloads'):Promise.resolve(null)).catch(()=>null);
 
-// form
-$('#fields').innerHTML=F.map(([k,l,w])=>`<div class="f${w?' w':''}"><label for="i-${k}">${l}<i id="c-${k}"></i></label><input id="i-${k}" name="${k}"${k==='medicamento'?' list="meds"':''}></div>`+(k==='medicamento'?'<div class="lots" id="lots"></div>':'')).join('')+'<datalist id="meds"><option>Durateston 250mg/mL</option><option>Ozempic 1mg</option><option>Rivotril 2mg</option><option>Zolpidem 10mg</option><option>Venvanse 50mg</option></datalist>';
-F.forEach(([k])=>$('#i-'+k).addEventListener('input',e=>{e.target.className='';$('#c-'+k).textContent='';const it=items[cur];if(it&&it.st!=='ok'){(it.data=it.data||{})[k]=e.target.value;(it.conf=it.conf||{})[k]='alta';(it.ed=it.ed||{})[k]=1}if(k==='medicamento')drawLots()}));
+// formulário
+const fld=([k,l,w])=>`<div class="f${w?' w':''}"><label for="i-${k}">${l}<i id="c-${k}"></i></label><input id="i-${k}" name="${k}"${k==='medicamento'?' list="meds"':''}></div>`;
+$('#fields').innerHTML=F.slice(0,3).map(fld).join('')+
+ '<div class="lots" id="lots"></div><div class="lotbox"><div class="lh"><b>Lotes dispensados</b><span id="lsum"></span></div><div class="lcap"><span>Lote</span><span>Validade</span><span>Qtd</span><span></span></div><div id="lrows"></div><button type="button" id="addlot">+ Outro lote</button></div>'+
+ F.slice(3).map(fld).join('')+'<datalist id="meds"><option>Durateston 250mg/mL</option><option>Ozempic 1mg</option><option>Rivotril 2mg</option><option>Zolpidem 10mg</option><option>Venvanse 50mg</option></datalist>';
+F.forEach(([k])=>$('#i-'+k).addEventListener('input',e=>{e.target.className='';$('#c-'+k).textContent='';const it=items[cur];if(it&&it.st!=='ok'){(it.data=it.data||{})[k]=e.target.value;(it.conf=it.conf||{})[k]='alta';(it.ed=it.ed||{})[k]=1}if(k==='medicamento')drawLots();if(k==='quantidade')sum()}));
 
+function domLots(){return [...document.querySelectorAll('#lrows .lr')].map(r=>({lote:r.querySelector('.l').value.trim(),validade:r.querySelector('.v').value.trim(),qtd:r.querySelector('.q').value.trim()}))}
+function syncLots(){const it=items[cur];if(it&&it.st!=='ok'){it.lotes=domLots();it.edLotes=1}sum();drawLots()}
+function rows(ls){
+  if(!ls.length)ls=[{lote:'',validade:'',qtd:''}];
+  const cl=c=>c==='baixa'?'lo':c==='media'?'me':'';
+  $('#lrows').innerHTML=ls.map((x,i)=>`<div class="lr"><input class="l ${x.lote?cl(x.c):'lo'}" value="${esc(x.lote)}" aria-label="Lote ${i+1}"><input class="v ${x.validade&&okVal(x.validade)?cl(x.c):'lo'}" value="${esc(x.validade)}" placeholder="MM/AAAA" aria-label="Validade do lote ${i+1}"><input class="q" value="${esc(x.qtd)}" inputmode="numeric" aria-label="Quantidade do lote ${i+1}"><button type="button" class="x" aria-label="Remover lote ${i+1}">×</button></div>`).join('');
+  $('#lrows').querySelectorAll('.lr').forEach((r,i)=>{
+    r.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{inp.classList.remove('lo','me');syncLots()}));
+    const v=r.querySelector('.v');v.addEventListener('blur',()=>{v.value=normVal(v.value);v.classList.toggle('lo',!!v.value&&!okVal(v.value));syncLots()});
+    r.querySelector('.x').onclick=()=>{const l=domLots();l.splice(i,1);rows(l);syncLots()};
+  });
+  sum();
+}
+$('#addlot').onclick=()=>{const l=domLots();l.push({lote:'',validade:'',qtd:''});rows(l);syncLots();$('#lrows .lr:last-child .l').focus()};
+function sum(){
+  const l=domLots().filter(x=>x.lote),t=num($('#i-quantidade').value),s=l.reduce((a,x)=>a+num(x.qtd),0),el=$('#lsum');
+  if(!l.length||!t){el.textContent='';el.className='';return}
+  el.textContent=s===t?`soma ${s} de ${t} ✓`:`soma ${s} de ${t}: confira`;el.className=s===t?'good':'bad';
+}
 function drawLots(){
   const it=items[cur],box=$('#lots');const l=lots[key($('#i-medicamento').value)]||[];
   if(!it||!l.length){box.innerHTML='';return}
-  const v=$('#i-lote').value;
-  box.innerHTML='Lotes já usados:'+l.map((x,i)=>`<button type="button" data-i="${i}" class="${x.lote===v?'sel':''}">${esc(x.lote)} · ${esc(x.validade)}</button>`).join('');
-  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=l[b.dataset.i];for(const k of['lote','validade']){$('#i-'+k).value=x[k];$('#i-'+k).className='';$('#c-'+k).textContent=''}drawLots()});
+  const have=domLots().map(x=>x.lote);
+  box.innerHTML='Lotes já usados:'+l.map((x,i)=>`<button type="button" data-i="${i}" class="${have.includes(x.lote)?'sel':''}">${esc(x.lote)} · ${esc(x.validade)}</button>`).join('');
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=l[b.dataset.i];const d=domLots();if(d.some(r=>r.lote===x.lote))return;
+    const e=d.findIndex(r=>!r.lote);if(e>=0)d[e]={...d[e],lote:x.lote,validade:x.validade};else d.push({lote:x.lote,validade:x.validade,qtd:''});
+    if(d.length===1&&!d[0].qtd)d[0].qtd=$('#i-quantidade').value;rows(d);syncLots()});
 }
 
 function stamp(d){
   const h=(x,y,t,s=30)=>`<text x="${x}" y="${y}" font-family="Caveat,cursive" font-size="${s}" fill="#1a2a7a">${esc(t)}</text>`;
   const lab=(y,t)=>`<text x="30" y="${y}" font-size="17" fill="#5d72b8" font-family="Arial">${t}</text><line x1="${30+t.length*8.6}" y1="${y+3}" x2="560" y2="${y+3}" stroke="#9aa8d6" stroke-width="1"/>`;
+  const lt=d.lotes.map(x=>x.lote+' '+x.validade+(d.lotes.length>1?' ('+x.qtd+')':'')).join('  ');
   return `<svg viewBox="0 0 640 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Carimbo de dispensação preenchido à mão"><rect width="640" height="520" fill="#eeeeec"/><rect x="14" y="18" width="560" height="440" fill="none" stroke="#5d72b8" stroke-width="4" rx="4" transform="rotate(-.6 300 240)"/>
   <text x="295" y="58" text-anchor="middle" font-size="24" font-weight="700" fill="#5d72b8" font-family="Arial">FARMÁCIA EXEMPLO LTDA</text><text x="295" y="86" text-anchor="middle" font-size="17" fill="#5d72b8" font-family="Arial">CNPJ 00.000.000/0001-00 · Brasília DF</text>
   ${lab(150,'Medicamento')}${lab(190,'Laboratório')}${lab(230,'Quant.')}${lab(270,'Lote / Val.')}${lab(310,'Receita Nº')}${lab(350,'Paciente')}${lab(390,'Prescritor')}
-  ${h(150,146,d.medicamento+' '+d.concentracao)}${h(150,226,d.quantidade)}${h(150,266,d.lote+'   '+d.validade)}${h(150,306,d.receita_num+'   '+d.data_receita,28)}${h(140,346,d.paciente,28)}${h(140,386,d.prescritor+'  '+d.crm,26)}
+  ${h(150,146,d.medicamento+' '+d.concentracao)}${h(150,226,d.quantidade)}${h(150,266,lt,d.lotes.length>1?24:30)}${h(150,306,d.receita_num+'   '+d.data_receita,28)}${h(140,346,d.paciente,28)}${h(140,386,d.prescritor+'  '+d.crm,26)}
   ${h(150,440,d.farmaceutico,38)}<path d="M120 452 C 260 470, 420 430, 520 470" stroke="#1a2a7a" stroke-width="2" fill="none"/></svg>`;
 }
 
 const DEMO=[
- {medicamento:'Durateston',concentracao:'250mg/mL',quantidade:'1',lote:'191542',validade:'06/2028',receita_num:'004512',data_receita:'10/12/2026',paciente:'Carlos M. Souza',prescritor:'Dra. Ana Lima',crm:'CRM-DF 12345',farmaceutico:'Poliana Rocha',_c:{}},
- {medicamento:'Durateston',concentracao:'250mg/mL',quantidade:'1',lote:'193548',validade:'07/2028',receita_num:'004513',data_receita:'11/12/2026',paciente:'Rafael T. Nunes',prescritor:'Dr. Bruno Alves',crm:'CRM-DF 23456',farmaceutico:'Poliana Rocha',_c:{lote:'media'}},
- {medicamento:'Ozivy',concentracao:'1mg',quantidade:'2',lote:'5U6091',validade:'12/2026',receita_num:'004514',data_receita:'12/12/2026',paciente:'Márcia F. Dias',prescritor:'Dra. Júlia Prado',crm:'CRM-DF 34567',farmaceutico:'Poliana Rocha',_c:{medicamento:'baixa',quantidade:'media'}},
- {medicamento:'Rivotril',concentracao:'2mg',quantidade:'30',lote:'R4521',validade:'03/2027',receita_num:'004515',data_receita:'12/12/2026',paciente:'José A. Ramos',prescritor:'Dr. Paulo Mendes',crm:'CRM-GO 9876',farmaceutico:'Poliana Rocha',_c:{crm:'baixa'}}
+ {medicamento:'Durateston',concentracao:'250mg/mL',quantidade:'5',lotes:[{lote:'191542',validade:'06/2028',qtd:'3'},{lote:'193548',validade:'07/2028',qtd:'2'}],receita_num:'004512',data_receita:'10/12/2026',paciente:'Carlos M. Souza',prescritor:'Dra. Ana Lima',crm:'CRM-DF 12345',farmaceutico:'Poliana Rocha',_c:{}},
+ {medicamento:'Durateston',concentracao:'250mg/mL',quantidade:'1',lotes:[{lote:'193548',validade:'07/2028',qtd:'1',c:'media'}],receita_num:'004513',data_receita:'11/12/2026',paciente:'Rafael T. Nunes',prescritor:'Dr. Bruno Alves',crm:'CRM-DF 23456',farmaceutico:'Poliana Rocha',_c:{}},
+ {medicamento:'Ozivy',concentracao:'1mg',quantidade:'2',lotes:[{lote:'5U6091',validade:'12/2026',qtd:'2'}],receita_num:'004514',data_receita:'12/12/2026',paciente:'Márcia F. Dias',prescritor:'Dra. Júlia Prado',crm:'CRM-DF 34567',farmaceutico:'Poliana Rocha',_c:{medicamento:'baixa',quantidade:'media'}},
+ {medicamento:'Rivotril',concentracao:'2mg',quantidade:'30',lotes:[{lote:'R4521',validade:'03/2027',qtd:'30'}],receita_num:'004515',data_receita:'12/12/2026',paciente:'José A. Ramos',prescritor:'Dr. Paulo Mendes',crm:'CRM-GO 9876',farmaceutico:'Poliana Rocha',_c:{crm:'baixa'}}
 ];
 
 function steps(){
@@ -188,6 +224,7 @@ function open(i){
   if(it.st==='lendo')v.insertAdjacentHTML('beforeend','<div class="busy">A IA está lendo esta receita…</div>');
   const d=it.data||{},c=it.conf||{};
   F.forEach(([k])=>{const inp=$('#i-'+k);inp.value=d[k]||'';inp.className=c[k]==='baixa'?'lo':c[k]==='media'?'me':'';$('#c-'+k).textContent=c[k]==='baixa'?'confira':''});
+  rows((it.lotes||[]).map(x=>({...x})));
   $('#fstat').textContent=it.st==='ok'?'já confirmada':it.st==='erro'?(it.err||''):'receita '+it.id;
   drawLots();drawQueue();
   const first=F.find(([k])=>c[k]==='baixa');($('#i-'+(first?first[0]:'medicamento'))).focus({preventScroll:true});
@@ -206,10 +243,18 @@ $('#fm').onsubmit=e=>{
   e.preventDefault();const it=items[cur];if(!it)return;
   if(it.st==='lendo'){toast('Aguarde a leitura terminar');return}
   const d={};F.forEach(([k])=>d[k]=$('#i-'+k).value.trim());
-  if(!d.medicamento||!d.lote){toast('Medicamento e lote são obrigatórios');return}
+  const ls=domLots().map(x=>({...x,validade:normVal(x.validade)})).filter(x=>x.lote||x.validade||x.qtd);
+  if(ls.length===1&&!ls[0].qtd)ls[0].qtd=d.quantidade;
+  if(!d.medicamento){toast('Preencha o medicamento');return}
+  if(!ls.length||ls.some(x=>!x.lote)){rows(ls);toast('Preencha o número de cada lote');return}
+  const bad=ls.find(x=>!okVal(x.validade));if(bad){rows(ls);toast(`Validade do lote ${bad.lote} deve ser MM/AAAA, ex. 06/2028`);return}
+  if(ls.some(x=>!num(x.qtd))){rows(ls);toast('Informe a quantidade de cada lote');return}
+  const s=ls.reduce((a,x)=>a+num(x.qtd),0);
+  if(num(d.quantidade)&&s!==num(d.quantidade)){rows(ls);toast(`A soma dos lotes (${s}) é diferente da quantidade total (${num(d.quantidade)})`);return}
+  if(!d.quantidade)d.quantidade=String(s);
   if(it.st!=='ok')times.push((Date.now()-openedAt)/1000);
-  it.data=d;it.conf={};it.st='ok';
-  const kk=key(d.medicamento);lots[kk]=lots[kk]||[];if(!lots[kk].some(x=>x.lote===d.lote))lots[kk].unshift({lote:d.lote,validade:d.validade});saveLots();
+  it.data=d;it.lotes=ls.map(({c,...x})=>x);it.conf={};it.st='ok';
+  const kk=key(d.medicamento);lots[kk]=lots[kk]||[];for(const x of it.lotes)if(!lots[kk].some(y=>y.lote===x.lote))lots[kk].unshift({lote:x.lote,validade:x.validade});saveLots();
   drawDone();next();
 };
 $('#skip').onclick=()=>{if(cur>=0)next()};
@@ -218,16 +263,17 @@ function drawDone(){
   const ok=items.filter(i=>i.st==='ok');
   $('#k1').textContent=ok.length;
   if(times.length){const a=times.reduce((x,y)=>x+y,0)/times.length;$('#k2').textContent=Math.round(a)+' s';const m=Math.round(a*300/60);$('#k3').textContent=m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min'}
-  $('#tb').innerHTML=ok.length?ok.map(it=>{const d=it.data;return `<tr><td>${it.id}</td><td>${esc(d.medicamento+' '+d.concentracao)}</td><td>${esc(d.quantidade)}</td><td>${esc(d.lote)}</td><td>${esc(d.validade)}</td><td>${esc(d.receita_num)}</td><td>${esc(d.paciente)}</td><td>${esc(d.prescritor)}</td><td>${esc(d.crm)}</td></tr>`}).join(''):'<tr><td colspan="9" class="empty">Nada confirmado ainda.</td></tr>';
+  $('#tb').innerHTML=ok.length?ok.map(it=>{const d=it.data;return `<tr><td>${it.id}</td><td>${esc(d.medicamento+' '+d.concentracao)}</td><td>${esc(d.quantidade)}</td><td>${it.lotes.map(x=>`${esc(x.lote)} × ${esc(x.qtd)} · ${esc(x.validade)}`).join('<br>')}</td><td>${esc(d.receita_num)}</td><td>${esc(d.paciente)}</td><td>${esc(d.prescritor)}</td><td>${esc(d.crm)}</td></tr>`}).join(''):'<tr><td colspan="8" class="empty">Nada confirmado ainda.</td></tr>';
 }
-function csv(){const ok=items.filter(i=>i.st==='ok');const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return [F.map(f=>q(f[1])).join(';'),...ok.map(it=>F.map(([k])=>q(it.data[k])).join(';'))].join('\r\n')}
+const COLS=[['Medicamento',d=>d.medicamento],['Concentração',d=>d.concentracao],['Qtd total',d=>d.quantidade],['Lote',(d,x)=>x.lote],['Validade',(d,x)=>x.validade],['Qtd do lote',(d,x)=>x.qtd],['Nº da receita',d=>d.receita_num],['Data da receita',d=>d.data_receita],['Paciente',d=>d.paciente],['CPF do paciente',d=>d.cpf],['Prescritor',d=>d.prescritor],['CRM / UF',d=>d.crm],['Dispensado por',d=>d.farmaceutico]];
+function csv(){const ok=items.filter(i=>i.st==='ok');const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return [COLS.map(c=>q(c[0])).join(';'),...ok.flatMap(it=>it.lotes.map(x=>COLS.map(c=>q(c[1](it.data,x))).join(';')))].join('\r\n')}
 $('#copy').onclick=async()=>{const t=csv().replace(/;/g,'\t').replace(/"/g,'');try{await navigator.clipboard.writeText(t);toast('Tabela copiada. Cole no Excel ou na planilha.')}catch(e){toast('Não foi possível copiar aqui')}};
-$('#csv').onclick=async()=>{if(!items.some(i=>i.st==='ok')){toast('Confirme ao menos uma receita');return}const dl=await dlP;if(!dl){$('#copy').click();return}try{await dl.save({filename:'receitas-'+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+'.csv',data:'﻿'+csv()})}catch(e){toast('Download cancelado')}};
+$('#csv').onclick=async()=>{if(!items.some(i=>i.st==='ok')){toast('Confirme ao menos uma receita');return}const dl=await dlP;if(!dl){$('#copy').click();return}try{await dl.save({filename:'receitas-'+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+'.csv',data:'\ufeff'+csv()})}catch(e){toast('Download cancelado')}};
 
 $('#demo').onclick=()=>{
   DEMO.forEach(d=>{const it={id:++seq,name:'Exemplo',svg:stamp(d),st:'lendo'};items.push(it);
-    setTimeout(()=>{const {_c,...data}=d;it.data=data;it.conf=_c;it.st='revisar';drawQueue();if(items[cur]===it)open(cur)},700+it.id*450)});
-  if(cur<0)open(items.length-DEMO.length);else drawQueue();
+    setTimeout(()=>{const {_c,lotes,...data}=d;it.data=data;it.lotes=lotes.map(x=>({...x}));it.conf=_c;it.st='revisar';drawQueue();if(items[cur]===it)open(cur)},700+it.id*450)});
+  if(cur<0||items[cur].st==='ok')open(items.length-DEMO.length);else drawQueue();
 };
 
 async function shrink(file){
@@ -238,12 +284,14 @@ async function shrink(file){
 const PROMPT=`Você lê fotos de UMA dispensação de medicamento com receita retida, numa farmácia no Brasil. As fotos são todas da mesma venda e podem incluir:
 - a receita médica (paciente, CPF, prescritor, CRM, data, medicamento e quantidade prescrita);
 - o carimbo da farmácia preenchido à mão pelo farmacêutico (medicamento, quantidade dispensada, lote, validade, nº da receita, assinatura);
-- a caixa do medicamento (nome, concentração, e o lote e a validade impressos, como "L:191542 V:06/2028").
-Combine as informações de todas as fotos num único registro. Para lote e validade, prefira o que está impresso na caixa; se houver caixas com lotes diferentes, use o lote mais frequente e marque "c" = "media". Para quantidade, prefira a quantidade dispensada no carimbo; sem carimbo, use a quantidade prescrita. Validade sempre como MM/AAAA.
-Extraia os campos abaixo. Não invente: se um campo estiver ilegível ou ausente, deixe "v" vazio e "c" = "baixa". Use "c" = "media" quando houver dúvida na leitura de algum caractere.
-Campos: medicamento (nome comercial), concentracao (ex. 1mg), quantidade (só o número), lote, validade (MM/AAAA), receita_num, data_receita (DD/MM/AAAA), paciente, cpf (CPF do paciente), prescritor, crm (ex. CRM-DF 12345), farmaceutico (nome de quem assinou o carimbo).
+- as caixas do medicamento (nome, concentração, e o lote e a validade impressos, como "L:191542 V:06/2028").
+Combine as informações de todas as fotos num único registro.
+LOTES: uma venda pode ter caixas de lotes diferentes. Liste CADA lote diferente com a validade e a quantidade de unidades daquele lote (conte as caixas de cada lote nas fotos; se o carimbo informar quantidades por lote, use o carimbo). Não descarte nenhum lote que aparecer. Validade sempre como MM/AAAA (ex. 06/2028). Se nenhuma foto mostrar lote, "lotes" = [].
+QUANTIDADE TOTAL: prefira a quantidade dispensada no carimbo; sem carimbo, use a quantidade prescrita.
+Não invente: se um campo estiver ilegível ou ausente, deixe "v" vazio e "c" = "baixa". Use "c" = "media" quando houver dúvida na leitura de algum caractere.
+Campos: medicamento (nome comercial), concentracao (ex. 1mg), quantidade (total, só o número), receita_num, data_receita (DD/MM/AAAA), paciente, cpf (CPF do paciente), prescritor, crm (ex. CRM-DF 12345), farmaceutico (nome de quem assinou o carimbo).
 Responda SOMENTE com JSON neste formato, sem texto antes ou depois:
-{"medicamento":{"v":"","c":"alta"},"concentracao":{"v":"","c":"alta"},...}`;
+{"medicamento":{"v":"","c":"alta"},"concentracao":{"v":"","c":"alta"},...,"lotes":[{"lote":"","validade":"","quantidade":"","c":"alta"}]}`;
 async function read(it){
   try{
     const s=await sampleP;if(!s)throw new Error('Leitura por IA indisponível aqui');
@@ -253,6 +301,8 @@ async function read(it){
     const j=JSON.parse(m[0]);const od=it.data||{},oc=it.conf||{},rk={alta:3,media:2,baixa:1};it.data={};it.conf={};
     F.forEach(([k])=>{const x=j[k]||{},v=String(x.v??'').trim(),c=v?(x.c||'alta'):'baixa';
       if(od[k]&&((it.ed||{})[k]||!v||rk[oc[k]]>rk[c])){it.data[k]=od[k];it.conf[k]=oc[k]||'alta'}else{it.data[k]=v;it.conf[k]=c}});
+    const nl=(Array.isArray(j.lotes)?j.lotes:[]).map(x=>({lote:String(x.lote??'').trim(),validade:normVal(x.validade),qtd:String(x.quantidade??'').trim(),c:x.c||'alta'})).filter(x=>x.lote);
+    if(!it.edLotes&&nl.length)it.lotes=nl;
     it.st='revisar';
   }catch(e){it.st=it.data&&Object.values(it.data).some(Boolean)?'revisar':'erro';it.err=e.code==='rate_limited'?'limite de uso atingido, tente depois':(e.message||'falha na leitura');it.data=it.data||{};it.conf=it.conf||{};toast('Leitura: '+it.err)}
   drawQueue();if(items[cur]===it)open(cur);
