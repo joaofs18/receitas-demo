@@ -165,7 +165,7 @@ td .acts{display:flex;gap:6px;flex-wrap:wrap}td .acts button{min-height:36px;pad
 
 <script>
 {
-const F=[['medicamento','Medicamento',1],['concentracao','Concentração'],['quantidade','Quantidade total'],['tipo','Tipo de receita',1],['receita_num','Nº da receita',1],['data_receita','Data da receita'],['paciente','Paciente',1],['cpf','CPF do paciente'],['prescritor','Prescritor'],['crm','CRM / UF'],['farmaceutico','Dispensado por',1]];
+const F=[['medicamento','Medicamento',1],['concentracao','Concentração'],['quantidade','Quantidade total'],['tipo','Tipo de receita',1],['receita_num','Nº da receita',1],['data_receita','Data da receita'],['paciente','Paciente',1],['cpf','CPF do paciente'],['comprador','Comprador (quem retirou)',1],['cpf_comprador','CPF do comprador'],['prescritor','Prescritor'],['crm','CRM / UF'],['farmaceutico','Dispensado por',1]];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3200)};
@@ -186,7 +186,7 @@ const notif=t=>t==='amarela'||t==='azul';
 const fld=([k,l,w])=>`<div class="f${w?' w':''}"><label for="i-${k}"><span id="l-${k}">${l}</span><i id="c-${k}"></i></label>${
   k==='tipo'?`<select id="i-tipo" name="tipo">${TIPOS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>`:
   k==='receita_num'?`<div class="row"><input id="i-receita_num" name="receita_num"><button type="button" id="gen">Gerar nº interno</button></div>`:
-  `<input id="i-${k}" name="${k}"${k==='medicamento'?' list="meds"':''}>`}</div>`;
+  `<input id="i-${k}" name="${k}"${k==='medicamento'?' list="meds"':''}>`}${k==='comprador'?'<label style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin-top:4px"><input type="checkbox" id="same" style="width:20px;height:20px;min-height:0"> O comprador é o próprio paciente</label>':''}</div>`;
 let farm='';try{farm=localStorage.getItem('rx-farm')||''}catch(e){}
 let iseq=1;try{iseq=+(localStorage.getItem('rx-seq')||1)}catch(e){}
 function applyTipo(){
@@ -200,6 +200,7 @@ $('#fields').innerHTML=F.slice(0,3).map(fld).join('')+
  '<div class="lots" id="lots"></div><div class="lotbox"><div class="lh"><b>Lotes dispensados</b><span id="lsum"></span></div><div class="lcap"><span>Lote</span><span>Validade</span><span>Qtd</span><span></span></div><div id="lrows"></div><button type="button" id="addlot">+ Outro lote</button></div>'+
  F.slice(3).map(fld).join('')+'<datalist id="meds"><option>Durateston 250mg/mL</option><option>Ozempic 1mg</option><option>Rivotril 2mg</option><option>Zolpidem 10mg</option><option>Venvanse 50mg</option></datalist>';
 F.forEach(([k])=>$('#i-'+k).addEventListener('input',e=>{e.target.className='';$('#c-'+k).textContent='';const it=items[cur];if(it&&it.st!=='ok'){(it.data=it.data||{})[k]=e.target.value;(it.conf=it.conf||{})[k]='alta';(it.ed=it.ed||{})[k]=1}if(k==='medicamento')drawLots();if(k==='quantidade')sum();if(k==='tipo')applyTipo()}));
+$('#same').onchange=e=>{if(!e.target.checked)return;for(const [a,b] of [['comprador','paciente'],['cpf_comprador','cpf']]){const i=$('#i-'+a);i.value=$('#i-'+b).value;i.dispatchEvent(new Event('input'))}};
 $('#gen').onclick=()=>{const n=$('#i-receita_num');n.value=String(iseq).padStart(6,'0');iseq++;try{localStorage.setItem('rx-seq',iseq)}catch(e){}n.dispatchEvent(new Event('input'));toast('Número interno '+n.value+' gerado')};
 
 function domLots(){return [...document.querySelectorAll('#lrows .lr')].map(r=>({lote:r.querySelector('.l').value.trim(),validade:r.querySelector('.v').value.trim(),qtd:r.querySelector('.q').value.trim()}))}
@@ -272,6 +273,7 @@ function open(i){
   if(!d.farmaceutico&&farm&&it.st!=='lendo'&&it.st!=='ok'){const f=$('#i-farmaceutico');f.value=farm;f.className='';$('#c-farmaceutico').textContent='';(it.data=it.data||{}).farmaceutico=farm;(it.conf=it.conf||{}).farmaceutico='alta'}
   $('#l-farmaceutico').innerHTML=farm&&$('#i-farmaceutico').value===farm?'Dispensado por <em>(lembrado)</em>':'Dispensado por';
   applyTipo();
+  $('#same').checked=!!(d.comprador&&d.comprador===d.paciente&&d.cpf_comprador===d.cpf);
   rows((it.lotes||[]).map(x=>({...x})));
   $('#fstat').textContent=it.st==='ok'?'já confirmada':it.st==='erro'?(it.err||''):'receita '+it.id;
   drawLots();drawQueue();
@@ -330,7 +332,7 @@ function drawDone(){
     if(cur===k){cur=-1}else if(cur>k)cur--;drawDone();drawQueue();toast('Receita '+b.dataset.id+' excluída');
     if(cur<0){if(items.length)open(0);else{$('#view').innerHTML='<div class="ph"><strong>Nenhuma receita</strong>Clique em “Nova receita” para enviar fotos.</div>';$('#thumbs').innerHTML=''}}});
 }
-const COLS=[['Medicamento',d=>d.medicamento],['Concentração',d=>d.concentracao],['Qtd total',d=>d.quantidade],['Lote',(d,x)=>x.lote],['Validade',(d,x)=>x.validade],['Qtd do lote',(d,x)=>x.qtd],['Tipo de receita',d=>(TIPOS.find(t=>t[0]===d.tipo)||['',''])[1]],['Nº da receita',d=>d.receita_num],['Data da receita',d=>d.data_receita],['Paciente',d=>d.paciente],['CPF do paciente',d=>d.cpf],['Prescritor',d=>d.prescritor],['CRM / UF',d=>d.crm],['Dispensado por',d=>d.farmaceutico]];
+const COLS=[['Medicamento',d=>d.medicamento],['Concentração',d=>d.concentracao],['Qtd total',d=>d.quantidade],['Lote',(d,x)=>x.lote],['Validade',(d,x)=>x.validade],['Qtd do lote',(d,x)=>x.qtd],['Tipo de receita',d=>(TIPOS.find(t=>t[0]===d.tipo)||['',''])[1]],['Nº da receita',d=>d.receita_num],['Data da receita',d=>d.data_receita],['Paciente',d=>d.paciente],['CPF do paciente',d=>d.cpf],['Comprador',d=>d.comprador],['CPF do comprador',d=>d.cpf_comprador],['Prescritor',d=>d.prescritor],['CRM / UF',d=>d.crm],['Dispensado por',d=>d.farmaceutico]];
 function csv(){const ok=items.filter(i=>i.st==='ok');const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return [COLS.map(c=>q(c[0])).join(';'),...ok.flatMap(it=>it.lotes.map(x=>COLS.map(c=>q(c[1](it.data,x))).join(';')))].join('\r\n')}
 $('#copy').onclick=async()=>{const t=csv().replace(/;/g,'\t').replace(/"/g,'');try{await navigator.clipboard.writeText(t);toast('Tabela copiada. Cole no Excel ou na planilha.')}catch(e){toast('Não foi possível copiar aqui')}};
 $('#csv').onclick=async()=>{if(!items.some(i=>i.st==='ok')){toast('Confirme ao menos uma receita');return}const dl=await dlP;if(!dl){$('#copy').click();return}try{await dl.save({filename:'receitas-'+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+'.csv',data:'\ufeff'+csv()})}catch(e){toast('Download cancelado')}};
@@ -356,7 +358,7 @@ QUANTIDADE TOTAL: prefira a quantidade dispensada no carimbo; sem carimbo, use a
 Não invente: se um campo estiver ilegível ou ausente, deixe "v" vazio e "c" = "baixa". Use "c" = "media" quando houver dúvida na leitura de algum caractere.
 TIPO DE RECEITA ("tipo"): "branca" se for Receita de Controle Especial (papel branco, 1ª e 2ª via); "amarela" se for Notificação de Receita A; "azul" se for Notificação de Receita B ou B2; "antimicrobiano" se for receita de antibiótico; "outra" nos demais casos. Se não houver foto da receita, deixe vazio.
 NÚMERO ("receita_num"): só o número impresso na notificação (amarela ou azul) ou o número escrito no campo "Receita Nº" do carimbo. Receitas brancas normalmente não têm número: nesse caso deixe vazio com "c" = "alta".
-Campos: medicamento (nome comercial), concentracao (ex. 1mg), quantidade (total, só o número), tipo, receita_num, data_receita (DD/MM/AAAA), paciente, cpf (CPF do paciente), prescritor, crm (ex. CRM-DF 12345), farmaceutico (nome de quem assinou o carimbo).
+Campos: medicamento (nome comercial), concentracao (ex. 1mg), quantidade (total, só o número), tipo, receita_num, data_receita (DD/MM/AAAA), paciente, cpf (CPF do PACIENTE, escrito pelo médico no corpo da receita), comprador (nome em "Identificação do Comprador", no rodapé da receita), cpf_comprador (CPF em "Identificação do Comprador"; NÃO confunda com o CPF do paciente), prescritor, crm (ex. CRM-DF 12345), farmaceutico (nome de quem assinou o carimbo).
 Responda SOMENTE com JSON neste formato, sem texto antes ou depois:
 {"medicamento":{"v":"","c":"alta"},"concentracao":{"v":"","c":"alta"},...,"lotes":[{"lote":"","validade":"","quantidade":"","c":"alta"}]}`;
 function keepManual(it){const ed=it.ed||{},d={},c={};F.forEach(([k])=>{if(ed[k]&&it.data&&it.data[k]){d[k]=it.data[k];c[k]='alta'}});it.data=d;it.conf=c;if(!it.edLotes)it.lotes=[]}
