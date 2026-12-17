@@ -205,7 +205,7 @@ function drawCpfs(){
   const it=items[cur],box=$('#cpfs'),hint=$('#c-cpf');if(!box)return;
   const l=(it&&it.cpfs)||[];if(!l.length){box.innerHTML='';return}
   const v=$('#i-cpf').value.trim();
-  box.innerHTML=(l.length>1?'CPFs na receita, escolha o do paciente:':'CPF encontrado, confirme com o cliente:')+l.map((x,i)=>`<button type="button" data-i="${i}" class="${x.cpf===v&&it.cpfOk?'sel':''}">${esc(x.cpf)}${x.onde?' · '+esc(x.onde):''}</button>`).join('');
+  box.innerHTML=(l.length>1?'CPFs na receita, escolha o do paciente:':'CPF encontrado, confirme com o cliente:')+l.map((x,i)=>`<button type="button" data-i="${i}" class="${x.cpf===v&&it.cpfOk?'sel':''}">${esc(x.cpf)}</button>`).join('');
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=l[b.dataset.i],inp=$('#i-cpf');inp.value=x.cpf;inp.className='';it.cpfOk=1;(it.data=it.data||{}).cpf=x.cpf;(it.conf=it.conf||{}).cpf='alta';(it.ed=it.ed||{}).cpf=1;drawCpfs()});
   if(it.st!=='ok'&&!it.cpfOk){hint.textContent='confirme com o cliente';$('#i-cpf').className=v?'me':'lo'}else if(hint.textContent==='confirme com o cliente')hint.textContent='';
 }
