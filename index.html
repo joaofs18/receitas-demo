@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=Caveat:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#141414,#efebe6);--mut:light-dark(#5d5a55,#a49f98);--line:light-dark(#cfcac2,#3a3531);--acc:#1e5aaa;--acc2:light-dark(color-mix(in srgb,var(--acc) 14%,#fff),color-mix(in srgb,var(--acc) 30%,#171513));--warn:light-dark(#fff1c7,#4a3b10);--ok:light-dark(#1d6b3a,#7fd39c)}
+:root{color-scheme:light dark;--red:light-dark(#c62828,#ff7a7a);--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#141414,#efebe6);--mut:light-dark(#5d5a55,#a49f98);--line:light-dark(#cfcac2,#3a3531);--acc:#1e5aaa;--acc2:light-dark(color-mix(in srgb,var(--acc) 14%,#fff),color-mix(in srgb,var(--acc) 30%,#171513));--warn:light-dark(#fff1c7,#4a3b10);--ok:light-dark(#1d6b3a,#7fd39c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
@@ -83,7 +83,7 @@ form{padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
 .f input.me,.lr input.me{background:var(--warn)}
 .lotbox{grid-column:1/-1;border:1.5px solid var(--line);border-radius:4px;padding:10px}
 .lh{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-bottom:6px}
-.lh b{color:var(--ink);font-weight:500}#lsum.bad{color:var(--acc);font-weight:700}#lsum.good{color:var(--ok)}
+.lh b{color:var(--ink);font-weight:500}#lsum.bad{color:var(--red);font-weight:700}.f input.dv{border-color:var(--red);background:light-dark(#fdecec,#3a1d1d)}.qn{font-size:13px;margin-top:4px}.qn:empty{display:none}.qn.dv{color:var(--red);font-weight:700}.qn.ok{color:var(--mut)}#lsum.good{color:var(--ok)}
 .lr,.lcap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 64px 44px;gap:6px}
 .lr{margin-bottom:6px}.lcap{font-size:12px;color:var(--mut)}
 .lr input{min-height:44px;font-size:16px;padding:6px 8px;border:1.5px solid var(--line);border-radius:4px;background:var(--panel);width:100%}
@@ -228,9 +228,14 @@ function rows(ls){
 $('#addlot').onclick=()=>{const l=domLots();l.push({lote:'',validade:'',qtd:''});rows(l);syncLots();$('#lrows .lr:last-child .l').focus()};
 function sum(){
   const l=domLots().filter(x=>x.lote),t=num($('#i-quantidade').value),s=l.reduce((a,x)=>a+num(x.qtd),0),el=$('#lsum');
+  const it=items[cur],q=$('#i-quantidade'),qn=$('#qn'),pr=num(it&&it.data&&it.data.prescrita),man=it&&(it.ed||{}).quantidade;
+  const bad=!!(l.length&&t&&s!==t),pd=!!(pr&&t&&pr!==t);
+  q.classList.toggle('dv',bad||(pd&&!man));
+  qn.textContent=pd?`Receita pede ${pr}, lançado ${t}`+(man?' (ajustado por você)':': confira'):'';qn.className='qn '+(pd?(man?'ok':'dv'):'');
   if(!l.length||!t){el.textContent='';el.className='';return}
   el.textContent=s===t?`soma ${s} de ${t} ✓`:`soma ${s} de ${t}: confira`;el.className=s===t?'good':'bad';
 }
+$('#i-quantidade').insertAdjacentHTML('afterend','<div id="qn" class="qn" aria-live="polite"></div>');
 function drawLots(){
   const it=items[cur],box=$('#lots');const l=lots[key($('#i-medicamento').value)]||[];
   if(!it||!l.length){box.innerHTML='';return}
@@ -255,7 +260,7 @@ function stamp(d){
 
 const DEMO=[
  {medicamento:'Durateston',concentracao:'250mg/mL',quantidade:'5',lotes:[{lote:'191542',validade:'06/2028',qtd:'3'},{lote:'193548',validade:'07/2028',qtd:'2'}],tipo:'branca',receita_num:'004512',data_receita:'10/12/2026',paciente:'Carlos M. Souza',cpf:'',cpfs:[{cpf:'123.456.789-09',onde:'abaixo do CID'},{cpf:'987.654.321-00',onde:'quadro do comprador'}],prescritor:'Dra. Ana Lima',crm:'CRM-DF 12345',farmaceutico:'Poliana Rocha',_c:{cpf:'baixa'}},
- {medicamento:'Durateston',concentracao:'250mg/mL',quantidade:'1',lotes:[{lote:'193548',validade:'07/2028',qtd:'1',c:'media'}],tipo:'branca',receita_num:'',data_receita:'11/12/2026',paciente:'Rafael T. Nunes',prescritor:'Dr. Bruno Alves',crm:'CRM-DF 23456',farmaceutico:'Poliana Rocha',_c:{}},
+ {medicamento:'Durateston',concentracao:'250mg/mL',quantidade:'1',prescrita:'2',lotes:[{lote:'193548',validade:'07/2028',qtd:'1',c:'media'}],tipo:'branca',receita_num:'',data_receita:'11/12/2026',paciente:'Rafael T. Nunes',prescritor:'Dr. Bruno Alves',crm:'CRM-DF 23456',farmaceutico:'Poliana Rocha',_c:{}},
  {medicamento:'Ozivy',concentracao:'1mg',quantidade:'2',lotes:[{lote:'5U6091',validade:'12/2026',qtd:'2'}],tipo:'branca',receita_num:'004514',data_receita:'12/12/2026',paciente:'Márcia F. Dias',prescritor:'Dra. Júlia Prado',crm:'CRM-DF 34567',farmaceutico:'Poliana Rocha',_c:{medicamento:'baixa',quantidade:'media'}},
  {medicamento:'Rivotril',concentracao:'2mg',quantidade:'30',lotes:[{lote:'R4521',validade:'03/2027',qtd:'30'}],tipo:'azul',receita_num:'DF 2026 0458123',data_receita:'12/12/2026',paciente:'José A. Ramos',prescritor:'Dr. Paulo Mendes',crm:'CRM-GO 9876',farmaceutico:'Poliana Rocha',_c:{crm:'baixa'}}
 ];
@@ -286,7 +291,7 @@ function open(i){
   drawCpfs();
   rows((it.lotes||[]).map(x=>({...x})));
   $('#fstat').textContent=it.st==='ok'?'já confirmada':it.st==='erro'?(it.err||''):'receita '+it.id;
-  drawLots();drawQueue();
+  drawLots();sum();drawQueue();
   lock(it.st==='ok');
   if(it.st==='ok')return;
   const first=F.find(([k])=>c[k]==='baixa'&&!(k==='receita_num'&&!notif(d.tipo)));($('#i-'+(first?first[0]:'medicamento'))).focus({preventScroll:true});
@@ -325,6 +330,7 @@ $('#fm').onsubmit=e=>{
   const s=ls.reduce((a,x)=>a+num(x.qtd),0);
   if(num(d.quantidade)&&s!==num(d.quantidade)){rows(ls);toast(`A soma dos lotes (${s}) é diferente da quantidade total (${num(d.quantidade)})`);return}
   if(!d.quantidade)d.quantidade=String(s);
+  if((it.data||{}).prescrita)d.prescrita=it.data.prescrita;
   if(it.st!=='ok')times.push((Date.now()-openedAt)/1000);
   it.data=d;it.lotes=ls.map(({c,...x})=>x);it.conf={};it.st='ok';
   if(d.farmaceutico){farm=d.farmaceutico;try{localStorage.setItem('rx-farm',farm)}catch(e){}}
@@ -377,10 +383,10 @@ QUANTIDADE TOTAL: prefira a quantidade dispensada no carimbo; sem carimbo, use a
 Não invente: se um campo estiver ilegível ou ausente, deixe "v" vazio e "c" = "baixa". Use "c" = "media" quando houver dúvida na leitura de algum caractere.
 TIPO DE RECEITA ("tipo"): "branca" se for Receita de Controle Especial (papel branco, 1ª e 2ª via); "amarela" se for Notificação de Receita A; "azul" se for Notificação de Receita B ou B2; "antimicrobiano" se for receita de antibiótico; "outra" nos demais casos. Se não houver foto da receita, deixe vazio.
 NÚMERO ("receita_num"): só o número impresso na notificação (amarela ou azul) ou o número escrito no campo "Receita Nº" do carimbo. Receitas brancas normalmente não têm número: nesse caso deixe vazio com "c" = "alta".
-Campos: medicamento (nome comercial), concentracao (ex. 1mg), quantidade (total, só o número), tipo, receita_num, data_receita (DD/MM/AAAA), paciente, cpf (CPF do paciente), prescritor, crm (ex. CRM-DF 12345), farmaceutico (nome de quem assinou o carimbo).
+Campos: medicamento (nome comercial), concentracao (ex. 1mg), quantidade (total dispensado, só o número), quantidade_prescrita (quanto o médico prescreveu na receita, só o número; ex. "5 AMPS" = 5), tipo, receita_num, data_receita (DD/MM/AAAA), paciente, cpf (CPF do paciente), prescritor, crm (ex. CRM-DF 12345), farmaceutico (nome de quem assinou o carimbo).
 CPFS ("cpfs"): liste TODOS os CPFs que aparecem nas fotos, cada um com onde aparece em poucas palavras (ex.: "linha Paciente", "abaixo do CID", "Identificação do Comprador"). Não decida de quem é cada um: o farmacêutico confirma com o cliente.
 Responda SOMENTE com JSON neste formato, sem texto antes ou depois:
-{"medicamento":{"v":"","c":"alta"},"concentracao":{"v":"","c":"alta"},...,"lotes":[{"lote":"","validade":"","quantidade":"","c":"alta"}],"cpfs":[{"cpf":"","onde":""}]}`;
+{"medicamento":{"v":"","c":"alta"},"concentracao":{"v":"","c":"alta"},"quantidade_prescrita":{"v":"","c":"alta"},...,"lotes":[{"lote":"","validade":"","quantidade":"","c":"alta"}],"cpfs":[{"cpf":"","onde":""}]}`;
 function keepManual(it){const ed=it.ed||{},d={},c={};F.forEach(([k])=>{if(ed[k]&&it.data&&it.data[k]){d[k]=it.data[k];c[k]='alta'}});it.data=d;it.conf=c;if(!it.edLotes)it.lotes=[]}
 async function read(it,fresh){
   if(fresh)keepManual(it);
@@ -395,6 +401,7 @@ async function read(it,fresh){
       if(od[k]&&((it.ed||{})[k]||!v||rk[oc[k]]>rk[c])){it.data[k]=od[k];it.conf[k]=oc[k]||'alta'}else{it.data[k]=v;it.conf[k]=c}});
     const cl=[];for(const x of (Array.isArray(j.cpfs)?j.cpfs:[])){const c=fmtCpf(x&&x.cpf);if(c&&!cl.some(y=>y.cpf===c))cl.push({cpf:c,onde:String((x&&x.onde)||'').trim().slice(0,40)})}
     it.cpfs=cl;
+    {const x=j.quantidade_prescrita,v=String((x&&typeof x==='object'?x.v:x)??'').trim();it.data.prescrita=v||od.prescrita||''}
     if(!(it.ed||{}).cpf){it.cpfOk=0;if(cl.length===1){it.data.cpf=cl[0].cpf;it.conf.cpf='media'}else if(cl.length>1){it.data.cpf='';it.conf.cpf='baixa'}}
     const nl=(Array.isArray(j.lotes)?j.lotes:[]).map(x=>({lote:String(x.lote??'').trim(),validade:normVal(x.validade),qtd:String(x.quantidade??'').trim(),c:x.c||'alta'})).filter(x=>x.lote);
     if(!it.edLotes&&(nl.length||fresh))it.lotes=nl;
