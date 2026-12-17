@@ -234,8 +234,9 @@ function sum(){
 function drawLots(){
   const it=items[cur],box=$('#lots');const l=lots[key($('#i-medicamento').value)]||[];
   if(!it||!l.length){box.innerHTML='';return}
-  const have=domLots().map(x=>x.lote);
-  box.innerHTML='Lotes já usados:'+l.map((x,i)=>`<button type="button" data-i="${i}" class="${have.includes(x.lote)?'sel':''}">${esc(x.lote)} · ${esc(x.validade)}</button>`).join('');
+  const dl=domLots(),have=dl.map(x=>x.lote),opts=l.map((x,i)=>[x,i]).filter(([x])=>!have.includes(x.lote));
+  if(it.st==='ok'||(dl.length&&dl.every(x=>x.lote))||!opts.length){box.innerHTML='';return}
+  box.innerHTML='Usados antes deste remédio (clique se for o mesmo):'+opts.map(([x,i])=>`<button type="button" data-i="${i}" class="">${esc(x.lote)} · ${esc(x.validade)}</button>`).join('');
   box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=l[b.dataset.i];const d=domLots();if(d.some(r=>r.lote===x.lote))return;
     const e=d.findIndex(r=>!r.lote);if(e>=0)d[e]={...d[e],lote:x.lote,validade:x.validade};else d.push({lote:x.lote,validade:x.validade,qtd:''});
     if(d.length===1&&!d[0].qtd)d[0].qtd=$('#i-quantidade').value;rows(d);syncLots()});
