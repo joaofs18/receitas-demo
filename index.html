@@ -265,6 +265,7 @@ function sum(blk){
   const bad=!!(l.length&&t&&s!==t),pd=!!(pr&&t&&pr!==t);
   q.classList.toggle('dv',bad||(pd&&!man));
   qn.textContent=pd?`Receita pede ${pr}, lançado ${t}`+(man?' (ajustado por você)':': confira'):'';qn.className='qn '+(pd?(man?'ok':'dv'):'');
+  if(m.fix&&!man&&t){qn.textContent=`A IA leu ${m.fix}, mas as caixas somam ${t}: usei ${t}`+(pd?` (receita pede ${pr})`:'')+', confira';qn.className='qn dv'}
   if(!l.length||!t){el.textContent='';el.className='lsum';return}
   el.textContent=s===t?`soma ${s} de ${t} ✓`:`soma ${s} de ${t}: confira`;el.className='lsum '+(s===t?'good':'bad');
 }
@@ -427,9 +428,9 @@ const PROMPT=`Você lê fotos de UMA dispensação com receita retida, numa farm
 - as caixas dos medicamentos (nome, concentração, e o lote e a validade impressos, como "L:191542 V:06/2028").
 Combine as informações de todas as fotos num único registro.
 MEDICAMENTOS ("medicamentos"): uma receita pode ter VÁRIOS medicamentos diferentes. Crie um item para CADA medicamento diferente que aparecer na receita, no carimbo ou nas caixas. Nunca junte dois medicamentos diferentes no mesmo item.
-LOTES: ligue cada caixa ao seu medicamento pelo nome impresso nela. Se a foto do lote não mostrar o nome do remédio, use a aparência da caixa (cor, laboratório) comparando com as outras fotos e marque esse lote com "c" = "media". Um medicamento pode ter caixas de lotes diferentes: liste CADA lote com a validade e a quantidade de unidades daquele lote (conte as caixas daquele lote; se o carimbo informar quantidades por lote, use o carimbo). Não descarte nenhum lote. Validade sempre como MM/AAAA (ex. 06/2028). Sem lote nas fotos, "lotes" = [].
+LOTES: ligue cada caixa ao seu medicamento pelo nome impresso nela. Se a foto do lote não mostrar o nome do remédio, use a aparência da caixa (cor, laboratório) comparando com as outras fotos e marque esse lote com "c" = "media". POR ELIMINAÇÃO: se um medicamento da receita ficou sem nenhuma caixa e sobrou uma caixa cujo nome não aparece, essa caixa é desse medicamento ("c" = "media"). Nunca coloque no mesmo medicamento duas caixas de aparência diferente (cor ou laboratório diferentes) enquanto outro medicamento da receita fica sem caixa. Um medicamento pode ter caixas de lotes diferentes: liste CADA lote com a validade e a quantidade de unidades daquele lote (conte as caixas daquele lote; se o carimbo informar quantidades por lote, use o carimbo). Não descarte nenhum lote. Validade sempre como MM/AAAA (ex. 06/2028). Sem lote nas fotos, "lotes" = [].
 UNIDADE: toda quantidade ("quantidade", "quantidade_prescrita" e a quantidade de cada lote) é em EMBALAGENS dispensadas (caixas, frascos, ampolas, bisnagas), NUNCA em comprimidos. O texto impresso na caixa como "Contém 30 comprimidos" ou "28 cápsulas" é o conteúdo da embalagem: NUNCA use esse número como quantidade.
-QUANTIDADE TOTAL de cada medicamento ("quantidade"): NUNCA deixe vazia se houver qualquer quantidade nas fotos. 1º) a quantidade escrita no carimbo; 2º) sem carimbo, CONTE quantas caixas daquele medicamento aparecem nas fotos (a mesma caixa fotografada de lados diferentes conta uma vez só); 3º) sem carimbo e sem caixas, a quantidade de embalagens escrita na receita (ex. "5 AMPS" = 5, "2 caixas" = 2). Se a receita só traz a posologia (ex. "tomar 1 cp à noite"), isso não é quantidade.
+QUANTIDADE TOTAL de cada medicamento ("quantidade"): NUNCA deixe vazia se houver qualquer quantidade nas fotos. 1º) a quantidade escrita no carimbo, SOMENTE se o medicamento escrito naquele carimbo for este mesmo medicamento (um carimbo de outro remédio não vale para este; ignore-o); 2º) sem carimbo, CONTE quantas caixas daquele medicamento aparecem nas fotos (a mesma caixa fotografada de lados diferentes conta uma vez só); 3º) sem carimbo e sem caixas, a quantidade de embalagens escrita na receita (ex. "5 AMPS" = 5, "2 caixas" = 2). Se a receita só traz a posologia (ex. "tomar 1 cp à noite"), isso não é quantidade.
 Não invente: se um campo estiver ilegível ou ausente, deixe "v" vazio e "c" = "baixa". Use "c" = "media" quando houver dúvida na leitura de algum caractere.
 TIPO DE RECEITA ("tipo"): "branca" se for Receita de Controle Especial (papel branco, 1ª e 2ª via); "amarela" se for Notificação de Receita A; "azul" se for Notificação de Receita B ou B2; "antimicrobiano" se for receita de antibiótico; "outra" nos demais casos. Se não houver foto da receita, deixe vazio.
 NÚMERO ("receita_num"): só o número impresso na notificação (amarela ou azul) ou o número escrito no campo "Receita Nº" do carimbo. Receitas brancas normalmente não têm número: nesse caso deixe vazio com "c" = "alta".
@@ -448,7 +449,9 @@ function aiMeds(j){
   if(!l.length&&j.medicamento)l=[{medicamento:j.medicamento,concentracao:j.concentracao,quantidade:j.quantidade,quantidade_prescrita:j.quantidade_prescrita,lotes:j.lotes}];
   return l.map(x=>{const m=newMed();MF.forEach(([k])=>{const o=x[k]||{},v=vv(o);m[k]=v;m.conf[k]=v?(o.c||'alta'):'baixa'});m.prescrita=vv(x.quantidade_prescrita);
     m.lotes=(Array.isArray(x.lotes)?x.lotes:[]).map(y=>({lote:String(y.lote??'').trim(),validade:normVal(y.validade),qtd:String(y.quantidade??'').trim(),c:y.c||'alta'})).filter(y=>y.lote);
-    if(!m.quantidade){const v=m.lotes.reduce((a,y)=>a+num(y.qtd),0)||num(m.prescrita);if(v){m.quantidade=String(v);m.conf.quantidade='media'}}
+    const sl=m.lotes.reduce((a,y)=>a+num(y.qtd),0),qq=num(m.quantidade),pq=num(m.prescrita);
+    if(!m.quantidade){const v=sl||pq;if(v){m.quantidade=String(v);m.conf.quantidade='media'}}
+    else if(sl&&qq!==sl&&qq!==pq){m.quantidade=String(sl);m.conf.quantidade='media';m.fix=qq}
     return m}).filter(m=>m.medicamento||m.lotes.length);
 }
 function mergeMeds(old,fresh){
@@ -481,7 +484,8 @@ async function read(it,fresh){
     if(!(it.ed||{}).cpf){it.cpfOk=0;if(cl.length===1){it.data.cpf=cl[0].cpf;it.conf.cpf='media'}else if(cl.length>1){it.data.cpf='';it.conf.cpf='baixa'}}
     it.meds=mergeMeds(it.meds||[],aiMeds(j));if(packed)it.meds.forEach(m=>m.lotes.forEach(x=>{if(x.c==='alta')x.c='media'}));
     it.st='revisar';
-    if(it.meds.length>1)toast(`A IA encontrou ${it.meds.length} medicamentos nesta receita`);
+    if(it.meds.some(m=>m.fix&&!(m.ed||{}).quantidade))toast('Uma quantidade lida não batia com as caixas: confira o campo em amarelo');
+    else if(it.meds.length>1)toast(`A IA encontrou ${it.meds.length} medicamentos nesta receita`);
   }catch(e){it.st=(it.data&&Object.values(it.data).some(Boolean))||(it.meds||[]).some(m=>m.medicamento||(m.lotes||[]).length)?'revisar':'erro';it.err=e.code==='rate_limited'?'limite de uso atingido, tente depois':/images per call/i.test(e.message||'')?'fotos demais numa leitura':(e.message||'falha na leitura');it.data=it.data||{};it.conf=it.conf||{};toast('Leitura: '+it.err)}
   drawQueue();if(items[cur]===it)open(cur);
 }
@@ -521,7 +525,7 @@ function split(it,gs){
   (async()=>{for(const n of news)await read(n)})();
 }
 const SPLIT=`\nVENDAS DIFERENTES: se as fotos forem claramente de vendas DIFERENTES (receitas de pacientes diferentes, ou receitas diferentes com datas ou medicamentos diferentes, cada uma com suas caixas), NÃO junte: responda SOMENTE {"grupos":[[1,2],[3]]} com os números das fotos na ordem em que foram enviadas (a 1ª foto é 1), uma lista por venda. Se forem da mesma venda, responda normalmente.`;
-const GROUP=n=>`Você vai separar fotos de uma farmácia por dispensação (venda com receita retida). As imagens são folhas com ${n} fotos; cada foto tem um número em vermelho no canto (1 a ${n}).\nAs fotos podem ser: receitas médicas (1ª e 2ª via da mesma receita são a MESMA venda), carimbos da farmácia preenchidos à mão, e caixas de medicamento (frente com o nome, ou lateral com lote e validade).\nAgrupe as fotos que são da MESMA venda: mesmo paciente e mesma receita; a caixa vai para a receita que prescreve aquele medicamento; uma foto só de lote vai junto da caixa do mesmo remédio (pela aparência da caixa); um carimbo vai para a receita do mesmo medicamento e data. Na dúvida, deixe a foto num grupo sozinha.\nCada foto em exatamente um grupo. Responda SOMENTE com JSON, sem texto antes ou depois:\n{"grupos":[{"fotos":[1,2],"resumo":"remédio · paciente"}]}`;
+const GROUP=n=>`Você vai separar fotos de uma farmácia por dispensação (venda com receita retida). As imagens são folhas com ${n} fotos; cada foto tem um número em vermelho no canto (1 a ${n}).\nAs fotos podem ser: receitas médicas (1ª e 2ª via da mesma receita são a MESMA venda), carimbos da farmácia preenchidos à mão, e caixas de medicamento (frente com o nome, ou lateral com lote e validade).\nAgrupe as fotos que são da MESMA venda: mesmo paciente e mesma receita; a caixa vai para a receita que prescreve aquele medicamento; uma foto só de lote vai junto da caixa do mesmo remédio (pela aparência da caixa); um carimbo só vai para uma receita se o medicamento escrito nele for um dos medicamentos dessa receita; um carimbo de outro remédio fica num grupo próprio (é outra venda). Na dúvida, deixe a foto num grupo sozinha.\nCada foto em exatamente um grupo. Responda SOMENTE com JSON, sem texto antes ou depois:\n{"grupos":[{"fotos":[1,2],"resumo":"remédio · paciente"}]}`;
 async function prep(f){let blob;try{blob=await shrink(f)}catch(_){blob=f}return {url:URL.createObjectURL(f),blob}}
 // personalização (somente local)
 let pz={};try{pz=JSON.parse(localStorage.getItem('rx-brand')||'{}')}catch(e){}
